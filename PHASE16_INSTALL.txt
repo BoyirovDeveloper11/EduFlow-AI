@@ -1,0 +1,138 @@
+EDUFLOW AI - PHASE 16: TELEGRAM LEAD BOT + GOOGLE CALENDAR
+==========================================================
+
+IMPORTANT
+---------
+This is a full-project ZIP based on Phase 15. Keep your existing backend/.env
+file. Do not overwrite it with backend/.env.example. Do not delete the Docker
+PostgreSQL volume and do not run `prisma migrate reset`.
+
+WHAT IS INCLUDED
+----------------
+1. Telegram bot connection in Settings -> Integrations.
+2. Telegram /start flow asks the visitor to share their own phone contact.
+3. A shared contact is saved as a new CRM Lead with source TELEGRAM_ORGANIC.
+   It is linked to the organization's first active branch. Duplicate updates
+   from the same Telegram user are ignored.
+4. Telegram bot token is encrypted in the database using AES-256-GCM. The token
+   is not returned to the browser after connection.
+5. Telegram uses long polling. The backend process must remain running while
+   the bot should receive messages. This works on localhost and does not need
+   a public webhook URL. Use one backend polling process per database.
+6. Google Calendar OAuth connection (optional; needs the owner's Google Cloud
+   OAuth credentials) and manual calendar event creation/synchronization.
+7. New Kalendar page. Calendar events are branch-scoped; teachers can view,
+   while OWNER/ADMIN/MANAGER can create, sync and delete events.
+
+INSTALLATION
+------------
+1. Stop backend and frontend terminals with Ctrl+C.
+2. Extract the ZIP and copy the contents of EduFlow_AI_Phase8_Finance into
+   your existing D:\EduFlow_AI_Phase8_Finance folder, replacing project files.
+3. Keep your existing backend\.env. Do not replace it with the example file.
+4. Open PowerShell:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+5. In a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+DATABASE
+--------
+Phase 16 adds the CalendarEvent model and CalendarSyncStatus enum.
+`npx prisma db push` adds those schema objects without resetting existing rows.
+No existing leads, students, groups, payments, subscriptions or branches are
+intentionally deleted or recreated.
+
+TELEGRAM BOT SETUP
+------------------
+1. In Telegram, open the official @BotFather account.
+2. Create a bot with /newbot and copy the HTTP API token it returns.
+3. In EduFlow OWNER/ADMIN dashboard, open Sozlamalar -> Integratsiyalar.
+4. Paste the bot token into Telegram lead bot and click Telegram'ni ulash.
+5. Open your new bot in Telegram and send /start.
+6. Press the Telefon raqamimni yuborish button. Only the user's own contact
+   is accepted. A new Lead should appear in the CRM with source Telegram Organic.
+
+The project uses Telegram long polling and calls deleteWebhook when connecting,
+so this bot token should not be used by another webhook-based application at the
+same time. The local backend must be running. When backend is stopped, updates
+will be received after it starts again (subject to Telegram's pending update
+retention).
+
+INTEGRATION ENCRYPTION KEY
+--------------------------
+In development, if INTEGRATION_ENCRYPTION_KEY is omitted, the application
+fallback derives the encryption key from ACCESS_TOKEN_SECRET. For a stable
+setup, generate a dedicated 32-byte key in PowerShell:
+
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+Add the result to backend\.env:
+
+   INTEGRATION_ENCRYPTION_KEY=PASTE_THE_64_HEX_CHARACTERS_HERE
+
+Keep this key private and unchanged after connecting Telegram or Google. If
+the key is lost/changed, previously stored integration tokens cannot be
+decrypted. Production mode requires this dedicated key.
+
+GOOGLE CALENDAR SETUP (OPTIONAL)
+-------------------------------
+Google credentials are not included in the ZIP.
+
+1. Open Google Cloud Console and create/select a project.
+2. Enable the Google Calendar API for that project.
+3. Configure the OAuth consent screen and add your Google account as a test
+   user while the app is in Testing mode.
+4. Create an OAuth Client ID with application type Web application.
+5. Add this exact Authorized redirect URI for local development:
+
+   http://localhost:4000/api/integrations/google/callback
+
+6. Add these values to backend\.env:
+
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+   GOOGLE_REDIRECT_URI=http://localhost:4000/api/integrations/google/callback
+
+7. Restart the backend. Go to Sozlamalar -> Integratsiyalar -> Google
+   Calendar’ni ulash, then grant the requested Calendar events permission.
+8. Open Kalendar and create an event. If Google is connected, the event is
+   immediately sent to the primary Google Calendar. Events created before
+   connecting can be sent using the Sinxronlash button.
+
+For a hosted production app, use your real HTTPS API callback URL both in
+GOOGLE_REDIRECT_URI and in Google Cloud Console. Do not publish credentials.
+
+SCOPE / LIMITS OF THIS PHASE
+---------------------------
+- Telegram integration accepts a private chat and a shared phone contact.
+- It creates a CRM lead; it does not yet provide a full two-way sales chatbot,
+  AI qualification, course selection, or staff assignment rules.
+- Google Calendar currently syncs manually-created one-time CalendarEvent
+  records. Existing repeating group schedules and TrialLesson records are not
+  automatically converted to Google Calendar events in this phase.
+- Meta Lead Ads and Instagram Direct are not connected in Phase 16.
+- Google OAuth cannot connect until the project owner configures Google Cloud
+  credentials and an authorized redirect URI.
+
+TEST CHECKLIST
+--------------
+[ ] npx prisma db push completes.
+[ ] npx prisma generate completes.
+[ ] Backend npm run typecheck completes.
+[ ] Frontend npm run build completes.
+[ ] Telegram bot token validates and shows as connected.
+[ ] Sending /start to the Telegram bot shows a contact-request button.
+[ ] Sharing the user's own contact creates one Telegram Organic lead.
+[ ] Re-sending a contact/update does not create a duplicate lead.
+[ ] Google Calendar shows as not configured until OAuth credentials are added.
+[ ] After Google OAuth, a calendar event is created in both EduFlow and Google.
+[ ] Deleting a synchronized event removes it from both sides.

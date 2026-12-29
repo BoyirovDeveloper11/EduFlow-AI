@@ -1,0 +1,151 @@
+EDUFLOW AI — PHASE28B B1 (CLICK + PAYME)
+======================================
+
+NIMA QO'SHILDI
+--------------
+- Mavjud obuna/buyurtma tizimiga Click SHOP API Prepare/Complete callback oqimi.
+- Payme Merchant API JSON-RPC: CheckPerformTransaction, CreateTransaction,
+  PerformTransaction, CancelTransaction, CheckTransaction va GetStatement.
+- Provider callbacklari serverda imzo/Basic Auth orqali tekshiriladi.
+- Obuna faqat provider tasdiqlagan server callbackidan so'ng faollashadi.
+- Click Prepare bir orderni bitta Click transaction ID ga band qiladi.
+- Payme transaction create va 12 soatlik timeout holati saqlanadi.
+- Orderlar, chegirmalar, faol obuna muddati va tarixiy to'lov yozuvlari
+  mavjud SubscriptionOrder/Subscription jadvallarida qoladi.
+- Test (DEMO) to'lovi development muhitida alohida qoladi.
+
+MUHIM CHEGARALAR
+----------------
+- Bu B1 bosqichi: Click va Payme backend integratsiya kodi tayyorlandi.
+- Haqiqiy to'lov qabul qilish uchun Click/Payme merchant shartnomasi,
+  provayder bergan merchant rekvizitlari, ommaga ochiq HTTPS API domeni,
+  provayder kabinetida callback URL sozlamasi va sandbox/merchant sinovi kerak.
+- Merchant shartnomasi va biznesga oid tasdiqlashlarni tashkilotning
+  vakolatli katta yoshli vakili amalga oshirishi kerak. Yosh yoki biznes
+  ma'lumotlarini noto'g'ri ko'rsatish yoki tekshiruvlarni chetlab o'tish mumkin emas.
+- Merchant secret/key qiymatlarini chatga, frontendga yoki ZIP ichiga
+  joylashtirmang. Ular faqat backend/.env da saqlanadi.
+- Google Pay ushbu B1 arxivida hali ulanmagan; keyinchalik mos payment
+  processor orqali ko'rib chiqiladi. Paynet integratsiyasi foydalanuvchi qarori
+  bilan EduFlow AI joriy roadmapidan butunlay chiqarilgan.
+- Avtomatik kartadan pul yechish/auto-renew yoqilmagan.
+
+O'RNATISHDAN OLDIN
+------------------
+1. Docker Desktop va PostgreSQL ishlayotganini tekshiring.
+2. EduFlow loyihasi va PostgreSQL bazasining backup nusxasini oling.
+3. Backendni Ctrl+C bilan to'xtating.
+4. ZIP ichidagi EduFlow_AI_Phase28A papkasidan fayllarni loyihangizga
+   ko'chiring. ZIP ichida backend/.env ataylab yo'q.
+5. Mahalliy backend/.env faylingizni aslo almashtirmang yoki o'chirmang.
+
+BAZA SCHEMA YANGILANISHI
+------------------------
+SubscriptionOrder modeliga provider tranzaksiya vaqtlarini saqlash uchun
+faqat nullable ustunlar va indekslar qo'shildi. Mavjud yozuvlar o'chirilmaydi.
+
+Loyihangizdagi avvalgi ish jarayoniga mos ravishda backend ichida:
+
+  npx prisma db push
+  npx prisma generate
+  npm run typecheck
+
+Agar Prisma reset, drop yoki mavjud ma'lumotlarni yo'qotish taklifini ko'rsatsa,
+uni TASDIQLAMANG. Terminal natijasini yuboring.
+
+Prisma migration asosida production deploy qiladigan muhitlar uchun mos
+SQL migration ham qo'shilgan:
+
+  backend/prisma/migrations/20261214190000_phase28b_click_payme_metadata/migration.sql
+
+Agar sizning DB migration tarixi `migrate deploy` bilan boshqarilsa, `db push`
+va `migrate deploy` ni bir-biriga aralashtirmang. Avval joriy migration holatini
+tekshirish kerak.
+
+BACKEND TEST
+------------
+backend papkasida:
+
+  npm run typecheck
+  npm run dev
+
+FRONTEND BUILD
+--------------
+Loyiha ildizida:
+
+  npm run build
+
+Mavjud lockfile va package manager tartibini saqlang. B1 uchun yangi npm
+paketi qo'shilmadi.
+
+ENV SOZLAMALARI (NAMUNA)
+-----------------------
+Quyidagi qiymatlar backend/.env ga faqat merchant hisoblari tayyor bo'lgach
+qo'shiladi. Haqiqiy qiymatlarni o'zingizning vakolatli server administratoringiz
+kiritadi; ushbu hujjatda secret yoki token yo'q.
+
+CLICK_SERVICE_ID=
+CLICK_MERCHANT_ID=
+CLICK_SECRET_KEY=
+CLICK_CHECKOUT_URL=https://my.click.uz/services/pay
+
+PAYME_MERCHANT_ID=
+PAYME_MERCHANT_KEY=
+PAYME_MERCHANT_LOGIN=Paycom
+PAYME_CHECKOUT_URL=https://checkout.paycom.uz
+
+Agar merchant sozlamalari bo'sh bo'lsa, Subscription sahifasida Click/Payme
+`Sozlanmagan` bo'lib qoladi va tugmalar o'chirilgan bo'ladi.
+
+PROVIDER CALLBACK URL LARI
+--------------------------
+API domeningiz ommaga ochiq va HTTPS bo'lishi kerak. `localhost` provider
+serverlari uchun ishlamaydi.
+
+Click Prepare/Complete URL:
+  https://YOUR-API-DOMAIN/api/subscription-gateway/click
+
+Payme Merchant API URL:
+  https://YOUR-API-DOMAIN/api/subscription-gateway/payme
+
+Bu URL'larni tegishli merchant kabinetida tashkilotning vakolatli administratori
+sozlaydi. Production uchun vaqtinchalik Quick Tunnel manzilidan foydalanmang.
+
+TO'LOV OQIMI
+------------
+1. OWNER tarif va MONTHLY/YEARLY siklni tanlaydi.
+2. Backend server narx/chegirmani qayta hisoblaydi va PENDING order yaratadi.
+3. Click yoki Payme checkout sahifasiga yo'naltiradi.
+4. Provider server callback yuboradi.
+5. Backend signature/Basic Auth, order, provider, transaction ID, summa va
+   statusni tekshiradi.
+6. Barcha tekshiruvlar muvaffaqiyatli va DB transaction commit bo'lgandan keyin
+   Subscription faollashadi.
+7. Brauzerdan kelgan qaytish URL yoki frontenddagi tugma to'lovni tasdiqlay olmaydi.
+
+OLDINGI OBUNA QOIDALARI
+----------------------
+- Birinchi muvaffaqiyatli oylik xaridga 10% chegirma bir marta.
+- Keyingi oylik xaridlar to'liq narxda.
+- Har bir yillik xaridga 20% chegirma.
+- Amaldagi obuna tugamaguncha yangi obuna xaridi bloklanadi.
+- Auto-renew hozircha false.
+- DEMO test to'lovi production muhitida ishlamaydi.
+
+SINOV CHECKLIST
+---------------
+Merchant sandbox rekvizitlari olingandan keyin vakolatli administrator bilan:
+- [ ] Click Prepare: to'g'ri order/summa/signature.
+- [ ] Click Complete: muvaffaqiyatli callback obunani faollashtiradi.
+- [ ] Click takroriy callback: ikkinchi subscription yoki order yaratmaydi.
+- [ ] Click noto'g'ri signature/summa/order: obuna faollashmaydi.
+- [ ] Payme CheckPerformTransaction.
+- [ ] Payme CreateTransaction va 12 soat timeout.
+- [ ] Payme PerformTransaction: bitta subscription faollashadi.
+- [ ] Payme CancelTransaction / CheckTransaction / GetStatement.
+- [ ] Provider qayta yuborgan callback idempotent ishlaydi.
+- [ ] Faol obuna muddati tugamaguncha ikkinchi xarid bloklanadi.
+- [ ] Birinchi oylik 10% va yillik 20% chegirma hisoblari tekshiriladi.
+
+Agar testda biror provayder xato qaytarsa, production secret yoki karta
+ma'lumotlarini chatga yubormang. Maxfiy qismlari berkitilgan xato kodi/logni yuboring.

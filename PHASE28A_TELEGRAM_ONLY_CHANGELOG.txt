@@ -1,0 +1,26 @@
+EDUFLOW AI — PHASE28A TELEGRAM-ONLY CHANGELOG
+===========================================
+
+Active integrations retained:
+- Telegram polling and consent-first AI lead capture.
+- Google Calendar integration and OAuth callback.
+- OpenAI-powered AI Agent and existing local fallback behavior.
+- CRM, finance, branch and other existing modules.
+
+Instagram integration is not part of the EduFlow AI product roadmap or this release.
+Active Instagram UI, API routes, webhook handlers, workers and Meta environment parsing
+are not included in this Telegram-only source package.
+
+Historical compatibility retained intentionally:
+- Existing Prisma enum values and migration history are preserved to avoid destructive
+  schema-history changes and to avoid breaking existing database records.
+- Historical INSTAGRAM_ORGANIC lead-source values and old CRM records are not deleted.
+- These retained historical values do not mean Instagram integration is planned.
+
+Zod 4 expenses hotfix:
+- Added a dedicated branchComparisonQuerySchema for the branch-comparison endpoint.
+- Removed the unsafe narrowing call on the refined overview query schema.
+- Preserved the from/to date validation, including ordering and 366-day maximum range.
+
+No .env, node_modules, database backup or user data is included.
+No Prisma reset or migration is required for this hotfix.

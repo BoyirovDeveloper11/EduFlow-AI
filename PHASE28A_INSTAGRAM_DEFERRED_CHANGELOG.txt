@@ -1,0 +1,20 @@
+PHASE28A HOTFIX — INSTAGRAM DEFERRED
+====================================
+
+Removed from active app:
+- Instagram Direct card and credential form in IntegrationsPanel.
+- Instagram connect/disconnect frontend API functions and overview fields.
+- Instagram status card and copy in AI Agent page.
+- Meta webhook GET/POST routes and Graph API connect/disconnect routes.
+- Instagram webhook queue/worker service and server startup hook.
+- Meta-specific environment parser fields and raw-body capture middleware.
+- Instagram runtime channel branch in AI Enrollment Agent.
+
+Preserved intentionally:
+- Telegram polling, consent-first lead capture, CRM and AI Agent.
+- Google Calendar integration and OAuth callback.
+- Prisma enum values and migration history, to avoid destructive DB changes.
+- Historical INSTAGRAM_ORGANIC lead source mapping for existing CRM records.
+
+No .env, node_modules, database backup or user data is included.
+No Prisma reset or migration is required for this hotfix.

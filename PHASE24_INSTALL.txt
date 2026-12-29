@@ -1,0 +1,37 @@
+EduFlow AI — Phase24 installation
+Exams, Assessments & Grading
+
+1. Stop backend and frontend dev servers with Ctrl+C.
+2. Extract this ZIP.
+3. Copy the contents of the included EduFlow_AI_Phase8_Finance folder over your existing project folder:
+   D:\EduFlow_AI_Phase8_Finance
+4. Do NOT replace or delete backend\.env. Keep your existing .env and all API keys unchanged.
+5. Open PowerShell in the backend folder and run:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+6. Open a second PowerShell in the project root and run:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+Database notes:
+- Phase24 adds Exam and ExamResult tables and foreign-key relations/indexes.
+- No existing table or existing record is intentionally deleted or rewritten.
+- Do not use prisma migrate reset, db push --accept-data-loss, or delete Docker volumes.
+- If Prisma reports a data-loss warning or proposes dropping/replacing an existing table/column, answer N and share the complete warning before proceeding.
+- Take a database backup before schema changes as a normal precaution.
+
+Testing order:
+1. Create an exam for an active group.
+2. Open its result list and verify the group's active students appear.
+3. Enter scores for multiple students and save.
+4. Verify percentages and pass/fail status against the passing score.
+5. Save the same results again and confirm no duplicate result rows are created.
+6. Try scheduling another exam that overlaps the same group's existing exam; the API should reject it.
+7. Sign in as a teacher and verify only exams for that teacher's own groups are visible and gradeable.

@@ -1,0 +1,42 @@
+EDUFLOW AI — PHASE26 CHANGELOG
+
+1) Global interface
+- Replaced remaining native JSX select controls with the shared AppSelect/StyledSelect dropdown.
+- Dropdown supports keyboard interaction, selected state, search for long lists, disabled options, and required-field validation.
+- Added global dark-theme surface rules for white cards, form surfaces, tables and modal panels while preserving light-theme defaults.
+
+2) Dialogs
+- Replaced native browser confirmation calls with the app confirmation modal.
+- No window.alert, window.confirm or window.prompt calls remain in src or backend/src.
+- Inline field validation messages remain inline (accessible role=alert); they are not browser popup dialogs.
+
+3) Languages
+- Added Uzbek (uz), English (en), and Russian (ru) locale support.
+- Added user-level locale preference and Settings controls.
+- Static UI text, labels, placeholders, titles, select options, common statuses and dynamic feedback are routed through translation dictionaries.
+- User-entered names, notes, URLs, IDs, product/brand names, phone numbers and metric values are intentionally not translated.
+
+4) Currency
+- Added organization-level base currency preference: UZS, USD, RUB.
+- Added currency snapshots to Course, Enrollment, Expense, ExpenseRecurringRule and TeacherSalaryProfile.
+- New courses and new financial entries use the organization currency; payments follow the related enrollment currency; payroll uses the saved salary-profile currency.
+- Existing values are not auto-converted. Old course prices, active enrollments, expenses, recurring rules and salary rates retain their saved currency. Update/reprice them manually when switching your center's working currency.
+- Finance summaries are scoped to the selected organization currency so mixed currencies are not added together.
+- No automatic exchange-rate provider is configured.
+
+5) Learning Hub
+- Added Homework assignment management and manual submission/status/score/feedback tracking for staff.
+- Added Learning Materials as external resource links (URL-based; no binary file-storage provider is configured).
+- Added Student Progress overview using attendance, exam and homework records.
+- No student/parent portal or student login was added.
+
+6) Preserved
+- Existing AI Agent and OpenAI API integration behavior, .env files, Telegram, Google Calendar and previous features are not intentionally changed.
+
+INSTALL
+- Back up the PostgreSQL database first and stop frontend/backend dev servers.
+- Copy the project contents over your existing EduFlow_AI_Phase8_Finance folder.
+- Keep your existing backend/.env file; this archive intentionally contains only .env.example files.
+- In backend: npx prisma db push && npx prisma generate && npm run typecheck && npm run dev
+- In frontend: npm run build && npm run dev
+- If Prisma reports a destructive/data-loss operation, choose N and inspect the warning before continuing.

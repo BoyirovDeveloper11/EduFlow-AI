@@ -1,0 +1,55 @@
+EduFlow AI — Phase 9: Analytics & Reports
+========================================
+
+WHAT'S NEW
+----------
+1. Live analytics using the organization's real PostgreSQL records.
+2. Date range filters (up to 366 days), group, course, and teacher filters.
+3. KPIs for active/new students, active groups, leads, received payments,
+   cumulative outstanding tuition, and attendance rate.
+4. Daily received-payment trend and attendance breakdown.
+5. Group-level revenue, outstanding balance, active students, and attendance.
+6. CSV export that opens in Excel and browser Print / Save as PDF.
+7. Teachers are restricted to their assigned groups; all data is scoped to the
+   signed-in organization.
+
+INSTALL
+-------
+1. Back up your current D:\EduFlow_AI_Phase8_Finance folder.
+2. Extract this ZIP and copy the contents of EduFlow_AI_Phase8_Finance into
+   D:\EduFlow_AI_Phase8_Finance, replacing the changed files.
+3. Keep your existing backend\.env file. Do not replace it with .env.example.
+4. No Prisma schema changes are included. Do NOT run prisma db push, migrate,
+   reset, or recreate the database for Phase 9.
+
+BACKEND TERMINAL
+----------------
+cd D:\EduFlow_AI_Phase8_Finance\backend
+npm run typecheck
+npm run dev
+
+FRONTEND TERMINAL
+-----------------
+cd D:\EduFlow_AI_Phase8_Finance
+npm run build
+npm run dev
+
+OPEN
+----
+http://localhost:8443
+
+Navigate to Analitika or Hisobotlar after signing in.
+Use the date/group/course/teacher filters. CSV export produces an Excel-
+compatible .csv file. For PDF, click "PDF / Chop etish" and choose "Save as PDF"
+in the browser's print dialog.
+
+NOTES
+-----
+- Revenue includes only payments in PAID or PARTIALLY_PAID status with a
+  paidAt timestamp inside the selected date range.
+- Outstanding tuition follows the Phase 8 cumulative billing rules and is
+  calculated as of the selected end-date month.
+- Attendance rate counts PRESENT and LATE as attended; EXCUSED is excluded
+  from the rate denominator and displayed separately.
+- Marketing costs and ROAS are not shown because no real ad-spend integration
+  is present in this project yet.

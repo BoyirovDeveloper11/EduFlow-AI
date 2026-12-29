@@ -1,0 +1,44 @@
+EDUFLOW AI — PHASE 11: SEPARATE LOGIN PORTALS
+
+WHAT CHANGED
+- Separate employee login page for ADMIN, MANAGER, TEACHER, ACCOUNTANT.
+- Separate center-owner login page for OWNER.
+- Separate center-owner registration page. It creates a new organization, the first OWNER account, and the default Asosiy filial in one transaction.
+- Landing page now has distinct links: Xodimlar, Rahbarlar kirishi, Markaz yaratish.
+- Backend validates the role category. A center owner cannot use the employee login endpoint, and an employee cannot use the owner login endpoint.
+- Existing /api/auth/login remains as an employee-login alias.
+- Existing /api/auth/register remains as an owner-registration alias.
+
+INSTALLATION
+1. Stop frontend and backend terminals with Ctrl+C.
+2. Make a backup copy of your current project folder.
+3. Extract the ZIP. It contains the folder EduFlow_AI_Phase8_Finance.
+4. Copy the extracted folder contents into your existing project folder:
+   D:\EduFlow_AI_Phase8_Finance
+5. Keep your existing backend\.env file. Do not replace it with .env.example.
+6. No new packages and no Prisma schema changes are required.
+
+BACKEND CHECK
+PowerShell:
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run typecheck
+  npm run dev
+
+FRONTEND CHECK (new terminal)
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+  npm run dev
+
+TESTING
+1. Open http://localhost:8443/.
+2. Choose Xodimlar and sign in with an existing employee account (ADMIN, MANAGER, TEACHER, or ACCOUNTANT).
+3. Sign out. Choose Rahbarlar kirishi and sign in with the center OWNER email/password.
+4. Open Markaz yaratish to test the owner registration form.
+   IMPORTANT: Registration creates a real new organization and OWNER account in your local database. Use a new test email and test center name only if you intend to keep that test organization.
+5. Try an OWNER account on the employee page or an employee account on the owner page. The backend should reject the wrong portal with a clear message.
+
+DATABASE SAFETY
+- Prisma schema is unchanged.
+- Do not run prisma db push, migrate, or reset for this update.
+- Existing organizations, students, staff, attendance, payments, and debt history are not modified by this update.
+- Current owner registration does not yet include email verification. Add email verification, abuse prevention/CAPTCHA, and terms/privacy consent before exposing public production registration.

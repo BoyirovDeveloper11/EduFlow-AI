@@ -1,0 +1,112 @@
+EduFlow AI — Phase 8: Payments, Finance & Cumulative Debt
+========================================================
+
+Phase 8 includes:
+- Payment entry linked to a student and active enrollment.
+- Cash, card, bank transfer, Payme, Click, Uzum and other methods.
+- Automatic PAID / PARTIALLY_PAID payment status.
+- Payment history and printable receipts.
+- Daily, selected-month and lifetime income totals.
+- Monthly tuition and cumulative outstanding debt, including unpaid previous months.
+- Group filters and debt-status filters.
+- Protection against payments without a configured fee, duplicate payments after the balance is settled, and payments above the total outstanding balance.
+
+IMPORTANT: ONE ADDITIVE DATABASE UPDATE IS REQUIRED
+--------------------------------------------------
+This update adds `Enrollment.billingStartedAt` so the system can tell when the
+monthly fee began to apply. It does not delete, reset or recreate existing data.
+
+Before updating, keep a backup of your PostgreSQL database. In PowerShell:
+
+   docker exec eduflow-postgres pg_dump -U eduflow eduflow > D:\eduflow-before-cumulative-debt.sql
+
+1. Extract the ZIP into your Phase 8 folder. Preserve the existing backend `.env`
+   file, or copy it from Phase 7:
+
+   Copy-Item "D:\EduFlow_AI_Phase7_Attendance\backend\.env" "D:\EduFlow_AI_Phase8_Finance\backend\.env" -Force
+
+2. In the backend terminal, run:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npm install
+   npm run db:push
+
+   This adds the new billing-start column using its default timestamp.
+
+3. Backfill already-priced enrollments to their original enrollment start date.
+   Run this from PowerShell:
+
+   @'
+   UPDATE "Enrollment"
+   SET "billingStartedAt" = "startedAt"
+   WHERE "monthlyFee" > 0;
+   '@ | docker exec -i eduflow-postgres psql -U eduflow -d eduflow
+
+   Zero-fee enrollments keep the new timestamp. When a positive course price is
+   assigned to them later, the app sets their billing start to that date, so
+   they are not charged for months when no price had been configured.
+
+4. Still in the backend terminal:
+
+   npm run db:generate
+   npm run typecheck
+   npm run dev
+
+5. Frontend terminal:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm install
+   npm run build
+   npm run dev
+
+6. Keep your existing PostgreSQL Docker container running:
+
+   docker ps
+
+   API: http://localhost:4000/health
+   Frontend: http://localhost:8443
+
+CUMULATIVE DEBT RULES
+---------------------
+- One monthly charge is counted for each calendar month from
+  `billingStartedAt` through the selected month, inclusive.
+- Future months are never charged in advance.
+- Cumulative expected tuition = monthly fee x number of charged months.
+- Cumulative received = successful payments linked to that enrollment, received
+  on or before the selected month's end and on/after its billing-start date.
+- Receipts entered before a zero-fee enrollment was first priced do not offset
+  tuition charges that begin later.
+- Total outstanding = max(0, cumulative expected - cumulative received).
+- Previous-period debt is shown separately and remains part of total outstanding
+  until later receipts cover it. Later payments reduce the oldest debt first.
+- The payment form and API both allow collection only up to the total outstanding
+  balance; no-price and already-settled enrollments are blocked.
+- Changing a zero fee to a positive fee starts billing on the date the fee is
+  assigned. Existing positive enrollment fees keep their original billing start.
+- The monthly income card still reports money received in the selected month;
+  the outstanding-debt card includes previous unpaid months.
+- Monthly charges are derived from the enrollment's billing-start date and
+  stable monthly-fee snapshot, while actual receipt rows remain individually
+  stored in Payment. This release does not create a separate invoice row for
+  every month; it reconstructs the monthly balance from those fields and dates.
+
+TEST CHECKLIST
+--------------
+1. Select an active enrollment with a positive monthly fee.
+2. Check that the charged-month count runs from its billing start month to the
+   selected month.
+3. Leave one month partly unpaid, then change the report to the next month.
+   The prior remainder should be added to the new month's fee.
+4. Enter a payment smaller than the total debt; the remaining balance should
+   decrease and prior debt should clear first.
+5. Try a payment above the total outstanding amount; the UI should disable
+   submission and the API should reject a bypass request.
+6. Confirm that an enrollment with no configured monthly fee is marked
+   `Narx belgilanmagan` and cannot receive a payment.
+
+EXISTING PAYMENT RECORDS
+-----------------------
+Existing payments are not deleted or rewritten. They are included in cumulative
+received totals according to their `paidAt` timestamps and enrollment links.
+Generic payments that are not linked to an enrollment do not reduce a course or
+group enrollment's tuition debt. Review old test transactions separately.

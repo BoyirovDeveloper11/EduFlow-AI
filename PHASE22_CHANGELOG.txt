@@ -1,0 +1,35 @@
+EduFlow AI Phase 22 — Expenses & Net Profit Control
+
+Frontend
+- Added the "Xarajatlar va foyda" navigation item for OWNER, ADMIN, MANAGER
+  and ACCOUNTANT roles.
+- Added expense create/edit/delete UI, search, date/category filters, paging,
+  category breakdown, recurring-rule management and financial summary cards.
+- The recurring toggle is available when creating an expense; editing an
+  existing recurring occurrence changes only that occurrence.
+
+Backend / Database
+- Added ExpenseCategory and ExpensePaymentMethod enums.
+- Added Expense and ExpenseRecurringRule models with organization, branch and
+  creator relations and supporting indexes.
+- Added authenticated /api/expenses overview, create, update, delete and
+  recurring-rule stop endpoints.
+- Added tenant and branch scoping, validation, and audit-log events. New owner-created
+  expenses follow the current branch context; with 'Barcha filiallar' selected, they
+  default to the first active branch, consistent with existing CRM behavior.
+- Due monthly recurring entries are generated idempotently when the expense
+  overview is requested; unique rule/date and conditional-update safeguards
+  prevent duplicate monthly entries during concurrent requests.
+
+Calculation
+- Revenue uses only PAID and PARTIALLY_PAID receipts by paidAt.
+- Net financial result = actual received revenue minus recorded expenses.
+- Outstanding tuition balances are excluded from revenue.
+- Search/category filters affect the visible list, not the date-range totals.
+
+Preserved
+- No changes to AI Agent/OpenAI service behavior, settings, API keys or usage
+  tracking. No OpenAI requests are added.
+- Existing payments, cumulative debt, attendance, reports, branches, Telegram,
+  Calendar, automations, subscriptions and sidebar behavior are retained.
+- Keep the existing backend/.env. No secret .env file is included.

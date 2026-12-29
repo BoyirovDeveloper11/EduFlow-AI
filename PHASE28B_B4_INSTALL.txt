@@ -1,0 +1,70 @@
+EDUFLOW AI — PHASE28B B4 (AUTOMATED CLICK + PAYME TESTS)
+=======================================================
+
+BU BOSQICHDA
+------------
+- Click imzosini yaratish/tekshirish logikasi alohida test qilinadigan modulga ajratildi.
+- Click summasi uchun aniq Decimal tekshiruvi sinovlari qo'shildi.
+- Payme Basic Auth, JSON-RPC request ID, order ID va tiyin summasi validatsiyasi test qilinadi.
+- Payme bir xil tranzaksiyani ayni order uchun qayta yuborish va boshqa orderga bog'lash holatlari test qilinadi.
+- Obuna faollashtirish servisi takroriy bir xil provider callbackni idempotent qayta ishlashi test qilinadi.
+- Bitta orderni boshqa provider transaction ID bilan ikkinchi marta to'lash rad etilishi test qilinadi.
+- Payme CancelTransaction alohida servisga ajratildi: qayta yuborish, hali bajarilmagan to'lovni bekor qilish,
+  bajarilgan to'lovdan keyin obunani bekor qilish va yaroqsiz statuslar test qilinadi.
+- Yangi npm dependency qo'shilmadi; backend'dagi mavjud `tsx` test runner ishlatiladi.
+
+O'RNATISH
+----------
+1. EduFlow loyihangizning source backupini oling.
+2. PostgreSQL backup ham mavjudligiga ishonch hosil qiling.
+3. Backend va frontend dev serverlarini Ctrl+C bilan to'xtating.
+4. ZIP ichidagi `EduFlow_AI_Phase28B_B4` papkasi tarkibini joriy loyiha papkangizga ko'chiring va source fayllarni almashtiring.
+5. `backend/.env` faylingizni ASLO o'chirmang yoki almashtirmang. ZIP'da `.env` va merchant secretlar yo'q.
+6. `node_modules`, `dist`, mavjud DB ma'lumotlari va backup papkalarini ZIP'dan ko'chirmang.
+
+TEKSHIRISH — BACKEND
+--------------------
+PowerShell terminalida:
+
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run typecheck
+  npm run test:payments:typecheck
+  npm run test:payments
+  npm run build
+
+TEKSHIRISH — FRONTEND
+---------------------
+Loyiha ildizida:
+
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+
+`test:payments` merchant kalitlari, Click/Payme serverlari yoki ishlab turgan PostgreSQL bazasiga ulanmaydi.
+U testlar uchun xotiradagi fake Prisma transaction obyektlaridan foydalanadi.
+
+BAZA VA .ENV
+------------
+- B4 Prisma schema yoki migrationni o'zgartirmaydi.
+- `db push`, `db migrate`, `db reset` yoki `prisma generate` talab qilinmaydi.
+- Mavjud PostgreSQL ma'lumotlariga tegilmaydi.
+- `backend/.env` o'zgarishsiz qoladi.
+- Merchant credentials talab qilinmaydi va testlar real pul o'tkazmaydi.
+
+TEST QAMROVI
+------------
+- Click signature: imzo qayta hisoblanishi va payload o'zgarganda mos kelmasligi.
+- Click amount: aniq UZS Decimal summasi, noto'g'ri aniqlik va noto'g'ri summa.
+- Payme Basic Auth: to'g'ri login/key, noto'g'ri key va noto'g'ri auth turi.
+- Payme request/order ID va tiyin miqdori validatsiyasi.
+- Payme transaction ID ayni orderga tegishli bo'lsa retry, boshqa orderga tegishli bo'lsa conflict.
+- Subscription finalization: birinchi callback, ayni callback takrori, boshqa transaction ID va expired order.
+- Payme cancellation: pending transaction, paid/performed transaction, duplicate cancellation va noto'g'ri status.
+
+SINOV CHEGARASI
+---------------
+B4 avtomatik unit/service testlarini qo'shadi. Bu haqiqiy Click/Payme sandbox integratsiya testi emas.
+Testlar tranzaksiya servislarining biznes qoidalarini fake Prisma transaction bilan tekshiradi;
+PostgreSQL isolation/parallel race holatlari va provayder tarmog'i bu bosqichda real muhitda sinovdan o'tmaydi.
+Ular keyingi HTTPS sandbox tekshiruvida alohida tasdiqlanishi kerak.
+
+Agar buyruqlardan biri xato bersa, to'liq terminal matnini yuboring. `.env` qiymatlari yoki secretlarni yubormang.

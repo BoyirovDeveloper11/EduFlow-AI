@@ -1,0 +1,19 @@
+EduFlow AI Phase 19 — Real AI API Integration
+
+Backend:
+- OpenAI Responses API request helper with store=false and 30s timeout.
+- gpt-6-luna default, with gpt-6.1-terra and gpt-6.2-sol as allowed options.
+- AiApiUsage table stores model, token counts and estimated cost.
+- Organization-specific and platform-wide monthly cost caps; local fallback continues when capped.
+- API connectivity test endpoint: POST /api/ai-agent/test-connection.
+- Contact-data redaction and age-appropriate enrollment-agent instructions.
+
+Frontend:
+- AI Agent panel shows model, configured state, estimated monthly cost,
+  token totals, request count and monthly cap status.
+- Safe API connection test button. No API key is exposed in the browser.
+
+Important:
+- Existing backend/.env must be preserved during installation.
+- Real API use requires a configured API key and may incur charges.
+- Dashboard cost is an estimate; provider billing is authoritative.

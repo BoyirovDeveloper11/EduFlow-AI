@@ -1,0 +1,55 @@
+EDUFLOW AI — PHASE 14.2: SUBSCRIPTION TERM LOCK
+================================================
+
+This is the complete integrated project, based on Phase 14.1 and its advisory-lock hotfix.
+
+WHAT CHANGED
+------------
+- An organization can have only one active subscription period at a time.
+- While the current subscription's endsAt is in the future, creating another order is blocked.
+- Completing a pending demo payment is also blocked if a subscription is already active.
+- The next plan can be purchased only after the current subscription expiration time.
+- A newly purchased term starts at the successful payment confirmation time. It is not stacked onto the previous term.
+- The OWNER subscription page disables plan selection, billing-cycle selection and purchase controls while a term is active.
+- If the page remains open, the purchase controls unlock automatically after the end time; the backend still rechecks before accepting an order.
+- Both order creation and demo-payment completion use the same per-organization lock to prevent simultaneous requests from bypassing the rule.
+
+INSTALLATION — WINDOWS POWERSHELL
+---------------------------------
+1. Extract the ZIP and copy the contents of EduFlow_AI_Phase8_Finance into the existing
+   D:\EduFlow_AI_Phase8_Finance folder, replacing project files.
+2. KEEP your existing backend\.env file. Do not replace it. Keep:
+
+   SUBSCRIPTION_DEMO_PAYMENTS=true
+
+3. Backend terminal:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npm run typecheck
+   npm run dev
+
+4. Frontend terminal:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+DATABASE SAFETY
+---------------
+- No Prisma schema changes, new migrations, db push or reset are needed for Phase 14.2.
+- Existing subscriptions, orders, students, payments and other data are preserved.
+- Do NOT run prisma migrate reset, drop the database, or delete Docker volumes.
+
+TEST SCENARIO
+-------------
+1. As OWNER, confirm a demo purchase (monthly or yearly) successfully.
+2. Confirm the active plan and its expiration date are visible.
+3. While the end date is in the future, plan cards and cycle buttons must be disabled and a new order must be rejected by the server with HTTP 409 / SUBSCRIPTION_ALREADY_ACTIVE.
+4. Try completing an old pending test order while an active term exists; it must not activate or stack another term.
+5. After the current endsAt time passes, refresh the page (or wait for the controls to unlock) and create the next order.
+6. Confirm the new subscription starts at the new payment confirmation time, not before and not appended to the previous term.
+
+PAYMENT NOTE
+------------
+The demo flow is only for local development and does not move real money. Click/Payme remain
+unavailable until official merchant integration is completed. Never enable demo payments in production.

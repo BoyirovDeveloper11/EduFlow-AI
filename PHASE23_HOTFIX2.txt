@@ -1,0 +1,8 @@
+EduFlow AI — Phase23 Hotfix 2
+
+Fixed native browser number-input step validation in Teacher Payroll.
+- Percentage rate: min 0.01, step 0.01, max 100; common values such as 30, 70, 71 are accepted.
+- Salary amounts (monthly, hourly/per-lesson/per-student rate, base amount): positive integer so'm values accepted (step 1).
+- Bonus and deduction adjustments: non-negative integer so'm values accepted (step 1).
+
+No database schema changes. Do not run prisma db push for this hotfix. Keep the existing backend/.env unchanged.

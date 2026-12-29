@@ -1,0 +1,50 @@
+EDUFLOW AI — PHASE 14.3: LIVE SUBSCRIPTION COUNTDOWN
+===================================================
+
+WHAT CHANGED
+------------
+- The subscription page now displays a live countdown with days, hours, minutes and seconds.
+- The countdown is calculated from the saved subscription endsAt timestamp, not a manually decreasing counter.
+- The display updates every second while the page is open.
+- When the countdown reaches zero, the purchase controls unlock automatically in the open page.
+- On returning to the browser tab or window, subscription data is refreshed to reconcile with server time.
+- The existing server-side expiry and purchase checks remain authoritative. A user cannot bypass the active-term lock by changing the browser clock or re-enabling a disabled button.
+- The application keeps the active subscription record as EXPIRED for history; the purchase controls become available after endsAt.
+
+INSTALLATION — WINDOWS POWERSHELL
+---------------------------------
+1. Extract the ZIP and copy the contents of EduFlow_AI_Phase8_Finance into the existing
+   D:\EduFlow_AI_Phase8_Finance folder, replacing project files.
+2. KEEP your existing backend\.env file.
+3. Backend:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npm run typecheck
+   npm run dev
+
+4. Frontend, in a separate terminal:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+DATABASE SAFETY
+---------------
+- No Prisma schema, migration or database changes are included.
+- No prisma db push, migrate reset, database recreation or Docker volume deletion is required.
+- Existing user, student, payment, order and subscription history is preserved.
+
+TEST
+----
+1. Sign in as OWNER and open Obuna va tariflar.
+2. Confirm the timer shows four values: days, hours, minutes and seconds.
+3. Confirm seconds tick down once per second.
+4. Keep the page open until the end time (or test using a controlled endsAt in a safe test database).
+5. At zero, the page should refresh subscription data and unlock plan/cycle/order controls.
+6. Create a new demo order; the backend validates the real saved endsAt timestamp.
+
+NOTE
+----
+The countdown is a display of the server-saved expiry timestamp. The server remains the source
+of truth. Browser sleep or background-tab throttling may pause visual updates, but on tab focus
+it recalculates from the actual end timestamp and refreshes server state.

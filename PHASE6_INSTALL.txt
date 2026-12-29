@@ -1,0 +1,6 @@
+HISTORICAL PHASE 6 INSTALL GUIDE
+================================
+
+This file is kept only as a historical record of the Phase 6 release.
+For the complete current project with Phase 7 Attendance already integrated,
+follow PHASE7_INSTALL.txt in the project root.

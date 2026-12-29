@@ -1,0 +1,82 @@
+EDUFLOW AI — PHASE 15: BRANCH MANAGEMENT
+========================================
+
+WHAT IS INCLUDED
+----------------
+- Owner can create, edit, activate and deactivate organization branches.
+- Owner can switch between “Barcha filiallar” and one active branch from the dashboard sidebar.
+- Branch context is sent as an optional request header and validated by the API against the authenticated owner and organization.
+- Non-owner staff are always restricted to the branch assigned to their Membership. A forged branch header is rejected by the backend.
+- Owner/Admin can assign each staff membership to one active branch in Settings → Xodimlar va ruxsatlar.
+- Leads, students, groups, attendance, payment views and reports are scoped by the selected/assigned branch.
+- A branch with active staff cannot be deactivated. At least one active branch must remain.
+- Moving a student with an active group enrollment or moving a populated group to another branch is blocked to avoid cross-branch data leaks.
+- Changing an employee's branch is blocked while they teach active groups outside the destination branch.
+- Existing unassigned legacy records are backfilled to the oldest active branch; if an organization has no branch, “Asosiy filial” is created.
+- Existing subscriptions, finance records, login flows and marketing pages are preserved.
+
+INSTALLATION — WINDOWS POWERSHELL
+---------------------------------
+1. Stop the backend and frontend dev servers with Ctrl+C.
+2. Extract the ZIP and copy the contents of EduFlow_AI_Phase8_Finance into the existing:
+
+   D:\EduFlow_AI_Phase8_Finance
+
+   Replace project files when prompted.
+3. KEEP your existing backend\.env file. Do not replace it with .env.example.
+   Keep DATABASE_URL, ACCESS_TOKEN_SECRET and SUBSCRIPTION_DEMO_PAYMENTS=true.
+4. Sync the additive Prisma schema change and regenerate the client:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+
+5. Backfill existing records. Run these commands from PowerShell:
+
+   docker cp "D:\EduFlow_AI_Phase8_Finance\backend\prisma\PHASE15_BRANCH_BACKFILL.sql" eduflow-postgres:/tmp/phase15_branch_backfill.sql
+   docker exec eduflow-postgres psql -U eduflow -d eduflow -v ON_ERROR_STOP=1 -f /tmp/phase15_branch_backfill.sql
+   docker exec eduflow-postgres rm /tmp/phase15_branch_backfill.sql
+
+6. Check and start the backend:
+
+   npm run typecheck
+   npm run dev
+
+7. In a separate PowerShell terminal, build and start the frontend:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+DATABASE SAFETY
+---------------
+- The only schema change in this phase is an optional Membership.branchId relation and index.
+- The SQL backfill is transactional and assigns existing NULL branch references to the primary active branch.
+- It does not delete organizations, users, students, leads, groups, enrollments, attendance, payments or subscriptions.
+- Do NOT run prisma migrate reset, drop the database, or delete the Docker volume.
+- Keep the existing backend\.env file.
+
+HOW TO TEST
+-----------
+1. Sign in as OWNER. The dashboard sidebar has a branch selector.
+2. Confirm “Barcha filiallar” shows organization-wide data.
+3. Open Filiallar and create a second branch.
+4. Select the second branch. Create a lead, student or group and confirm it belongs to that branch.
+5. Switch to “Barcha filiallar” and confirm the new record is visible in the combined view.
+6. Open Settings → Xodimlar va ruxsatlar. Assign a test staff account to the second branch.
+7. Sign in as that staff account in a separate browser profile. Confirm it only sees the second branch.
+8. Attempt to send a different branch ID from the browser/API: the backend should reject the request.
+9. Try to deactivate a branch with an active staff member. The API should ask you to reassign the staff member first.
+10. Try moving a student with an active group enrollment or a populated group to another branch. The backend should block the operation until the group enrollment is resolved.
+
+BRANCH SELECTOR BEHAVIOR
+------------------------
+- “Barcha filiallar” is the organization-wide Owner view.
+- Selecting one branch scopes the dashboard's operational requests and reports to that branch.
+- When “Barcha filiallar” is selected, newly created records without an explicit branch are assigned to the oldest active branch (normally “Asosiy filial”). The sidebar displays this reminder.
+- Non-owner users cannot change their branch selector or use another branch ID to access data.
+
+VALIDATION LIMITATION
+---------------------
+The changed TypeScript/TSX files passed syntax/transpile checks and the ZIP archive was integrity-tested.
+A complete Vite build and backend TypeScript typecheck could not be executed in the packaging environment because project dependencies/node_modules are not installed there. Run the commands above on the development machine and share any errors for correction.

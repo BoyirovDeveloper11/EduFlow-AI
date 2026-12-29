@@ -1,0 +1,86 @@
+EDUFLOW AI — PHASE 22: EXPENSES & NET PROFIT CONTROL
+====================================================
+
+WHAT'S INCLUDED
+---------------
+1. New "Xarajatlar va foyda" page for OWNER, ADMIN, MANAGER and ACCOUNTANT.
+2. Record expenses by category: rent, salaries, marketing, utilities,
+   equipment, supplies, taxes, transport and other.
+3. Add, edit and delete expense records, including payment method, vendor,
+   date and notes.
+4. Date range, category and text filters with paginated expense history.
+5. Financial summary: actual received payments, recorded expenses and the
+   difference (net financial result).
+6. Expense breakdown by category.
+7. Optional monthly recurring expense rules. Due recurring entries are
+   materialized when the Expenses overview is opened after their due date.
+   Stop a rule at any time; existing historical expense rows remain.
+8. Branch-aware data access and audit-log entries for create, edit, delete
+   and recurring-rule stop actions.
+
+FINANCIAL CALCULATION
+---------------------
+Net financial result = payments actually received in the selected date range
+(PAID and PARTIALLY_PAID, using paidAt) minus expense entries recorded in that
+same date range (using spentAt).
+
+Unpaid student balances are not counted as revenue. This is an operational
+cash-flow indicator, not a statutory accounting or tax statement. Expenses
+for all branches are included in the owner all-branches view. When one branch
+is selected, only that branch's expenses are shown. When the owner adds an expense
+while 'Barcha filiallar' is selected, it is assigned to the first active branch
+by default, matching the existing lead and calendar behavior.
+
+INSTALLATION
+------------
+1. Stop backend and frontend terminals with Ctrl+C.
+2. Extract the ZIP. Copy the contents of the included
+   EduFlow_AI_Phase8_Finance folder into:
+
+      D:\EduFlow_AI_Phase8_Finance
+
+3. KEEP your current backend\.env exactly as it is. Do not replace it with
+   backend\.env.example. The ZIP does not contain the real API key.
+4. This phase adds Expense and ExpenseRecurringRule tables, enum types and
+   relations. It does not delete or reset existing tables or records.
+
+DATABASE UPDATE
+---------------
+Open PowerShell:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+If Prisma reports any proposed data loss, table/column deletion or reset,
+STOP and do not confirm it. Share the message for review. Do NOT run:
+
+   npx prisma migrate reset
+   docker compose down -v
+   any database or Docker volume reset command
+
+FRONTEND
+--------
+Open a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+CHECK IN THE APP
+----------------
+- Open "Xarajatlar va foyda".
+- Add an expense and verify it appears in the history and category summary.
+- Edit and delete a test expense.
+- Compare actual received payments minus expenses for the selected dates.
+- Add one test recurring expense and verify the active rule appears below.
+- Stop the recurring rule and confirm the previous expense entry remains.
+- Switch the owner's branch selector and confirm the list is branch-scoped.
+
+AI / EXISTING MODULES
+---------------------
+- No OpenAI API calls or AI Agent behavior changes are introduced.
+- AI key/configuration, Telegram, Google Calendar, automations, subscriptions,
+  existing payments/debt calculations, reports and sidebar scrolling remain.

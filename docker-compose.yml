@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eduflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eduflow
+      POSTGRES_PASSWORD: eduflow_dev_password
+      POSTGRES_DB: eduflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - eduflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eduflow -d eduflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  eduflow_postgres_data:

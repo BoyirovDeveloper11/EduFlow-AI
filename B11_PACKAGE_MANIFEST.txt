@@ -1,0 +1,19 @@
+EduFlow AI — Phase28B B11 Billing Manager
+
+Package base: current uploaded B10 source tree
+Organization role added: BILLING_MANAGER
+Access: organization /api/subscription and /api/auth session routes only
+Assignment and management: OWNER only
+Platform Admin: separate global allowlist; not granted by this role
+Database migration: backend/prisma/migrations/20261226010000_phase28b_b11_billing_manager_role/migration.sql
+
+Verified in packaging environment:
+- 14 changed TS/TSX files passed TypeScript transpile syntax checks.
+- Focused Billing Manager authorization tests: 3 passed, 0 failed.
+
+Not verified in packaging environment:
+- Full backend dependency-based typecheck/build.
+- Full frontend Vite production build.
+- Prisma CLI validation, generation, and deployment against the target Windows database.
+
+See PHASE28B_B11_INSTALL.md and PHASE28B_B11_VALIDATION.md before installation.

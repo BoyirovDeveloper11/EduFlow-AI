@@ -1,0 +1,1227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrgRole {
+  OWNER
+  ADMIN
+  MANAGER
+  TEACHER
+  ACCOUNTANT
+  BILLING_MANAGER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  TRIAL_SCHEDULED
+  TRIAL_ATTENDED
+  WON
+  ENROLLED
+  LOST
+}
+
+enum LeadSource {
+  META_ADS
+  INSTAGRAM_ORGANIC
+  TELEGRAM_ADS
+  TELEGRAM_ORGANIC
+  GOOGLE_SEARCH
+  WEBSITE
+  REFERRAL
+  WALK_IN
+  MANUAL
+  OTHER
+}
+
+enum ActivityType {
+  NOTE
+  STAGE_CHANGED
+  CALL
+  MESSAGE
+  TRIAL_BOOKED
+  PAYMENT_RECORDED
+  SYSTEM
+}
+
+enum StudentStatus {
+  ACTIVE
+  PAUSED
+  GRADUATED
+  LEFT
+}
+
+enum TrialStatus {
+  SCHEDULED
+  CONFIRMED
+  ATTENDED
+  NO_SHOW
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIALLY_PAID
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  PAYME
+  CLICK
+  UZUM
+  OTHER
+}
+
+enum ExpenseCategory {
+  RENT
+  SALARIES
+  MARKETING
+  UTILITIES
+  EQUIPMENT
+  SUPPLIES
+  TAXES
+  TRANSPORT
+  OTHER
+}
+
+enum ExpensePaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  OTHER
+}
+
+enum IntegrationProvider {
+  META
+  INSTAGRAM
+  TELEGRAM
+  GOOGLE
+  AMOCRM
+  BITRIX24
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  EXPIRED
+  ERROR
+  DISCONNECTED
+}
+
+enum CalendarSyncStatus {
+  NOT_CONNECTED
+  PENDING
+  SYNCED
+  ERROR
+}
+
+enum AiAgentTone {
+  FRIENDLY
+  EXPERT
+  CONCISE
+}
+
+enum AiConversationChannel {
+  DEMO
+  TELEGRAM
+  INSTAGRAM
+}
+
+enum AiConversationStatus {
+  OPEN
+  QUALIFIED
+  HANDOFF
+  CLOSED
+}
+
+enum AiMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum SubscriptionPlan {
+  STARTER
+  PROFESSIONAL
+  BUSINESS
+  FREE
+  HOBBY
+}
+
+enum SubscriptionBillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  GRACE_PERIOD
+}
+
+enum SubscriptionOrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  EXPIRED
+}
+
+enum SubscriptionPaymentProvider {
+  DEMO
+  CLICK
+  PAYME
+}
+
+enum AutomationRuleKey {
+  AUTO_ASSIGN_NEW_LEADS
+  LEAD_FOLLOWUP_DIGEST
+  PAYMENT_DEBT_DIGEST
+  ATTENDANCE_ABSENCE_DIGEST
+}
+
+enum AutomationRunStatus {
+  PROCESSING
+  SUCCESS
+  FAILED
+  SKIPPED
+}
+
+enum TeacherSalaryType {
+  FIXED_MONTHLY
+  HOURLY
+  PER_LESSON
+  PER_STUDENT
+  REVENUE_PERCENT
+  BASE_PLUS_PERCENT
+}
+
+enum TeacherPayrollStatus {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+enum ExamStatus {
+  DRAFT
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum EnrollmentDiscountType {
+  PERCENT
+  AMOUNT
+}
+
+enum HomeworkWorkStatus {
+  PENDING
+  SUBMITTED
+  REVIEWED
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  timezone    String   @default("Asia/Tashkent")
+  currency    String   @default("UZS")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships  Membership[]
+  branches     Branch[]
+  courses      Course[]
+  subjects     Subject[]
+  leads        Lead[]
+  leadActivities LeadActivity[]
+  students     Student[]
+  groups       StudyGroup[]
+  exams        Exam[]
+  trialLessons TrialLesson[]
+  attendances  Attendance[]
+  enrollments  Enrollment[]
+  payments     Payment[]
+  expenses     Expense[]
+  expenseRecurringRules ExpenseRecurringRule[]
+  campaigns    Campaign[]
+  integrations IntegrationConnection[]
+  calendarEvents CalendarEvent[]
+  aiAgentSettings AiAgentSettings?
+  aiConversations AiConversation[]
+  aiApiUsages AiApiUsage[]
+  webhookEvents WebhookEvent[]
+  auditLogs    AuditLog[]
+  refreshTokens RefreshToken[]
+  subscription Subscription?
+  subscriptionOrders SubscriptionOrder[]
+  automationSettings AutomationSettings?
+  automationRules AutomationRule[]
+  automationRuns AutomationRun[]
+  homeworks Homework[]
+  learningMaterials LearningMaterial[]
+  teacherSalaryProfiles TeacherSalaryProfile[]
+  teacherPayrolls TeacherPayroll[]
+
+  @@index([createdAt])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  locale       String   @default("uz")
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships Membership[]
+  refreshTokens RefreshToken[]
+  createdSubscriptionOrders SubscriptionOrder[] @relation("SubscriptionOrderCreatedBy")
+  assignedLeads Lead[] @relation("LeadAssignee")
+  leadActivities LeadActivity[]
+  createdTrialLessons TrialLesson[] @relation("TrialCreatedBy")
+  taughtGroups StudyGroup[] @relation("GroupTeacher")
+  markedAttendances Attendance[] @relation("AttendanceMarkedBy")
+  receivedPayments Payment[] @relation("PaymentReceivedBy")
+  createdExpenses Expense[] @relation("ExpenseCreatedBy")
+  teacherSalaryProfiles TeacherSalaryProfile[]
+  teacherPayrolls TeacherPayroll[] @relation("PayrollTeacher")
+  approvedTeacherPayrolls TeacherPayroll[] @relation("PayrollApprovedBy")
+  paidTeacherPayrolls TeacherPayroll[] @relation("PayrollPaidBy")
+  createdExams Exam[] @relation("ExamCreatedBy")
+  gradedExamResults ExamResult[] @relation("ExamGradedBy")
+  createdExpenseRecurringRules ExpenseRecurringRule[] @relation("ExpenseRecurringCreatedBy")
+  connectedIntegrations IntegrationConnection[] @relation("IntegrationConnectedBy")
+  createdCalendarEvents CalendarEvent[]
+  auditLogs AuditLog[]
+  createdHomeworks Homework[] @relation("HomeworkCreatedBy")
+  reviewedHomeworkSubmissions HomeworkSubmission[] @relation("HomeworkReviewedBy")
+  createdLearningMaterials LearningMaterial[] @relation("LearningMaterialCreatedBy")
+
+  @@index([isActive])
+}
+
+model Membership {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  branchId       String?
+  role           OrgRole  @default(MANAGER)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, userId])
+  @@index([userId, isActive])
+  @@index([organizationId, role])
+  @@index([branchId, isActive])
+}
+
+model RefreshToken {
+  id             String   @id @default(cuid())
+  userId         String
+  organizationId String
+  tokenHash      String   @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Branch {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  address        String?
+  phone          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads        Lead[]
+  memberships  Membership[]
+  auditLogs     AuditLog[]
+  students     Student[]
+  groups       StudyGroup[]
+  trialLessons TrialLesson[]
+  calendarEvents CalendarEvent[]
+  aiConversations AiConversation[]
+  expenses     Expense[]
+  expenseRecurringRules ExpenseRecurringRule[]
+  teacherPayrolls TeacherPayroll[]
+  exams Exam[]
+  courses Course[]
+  subjects Subject[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+}
+
+model Course {
+  id             String   @id @default(cuid())
+  organizationId String
+  branchId       String?
+  name           String
+  description    String?
+  price          Decimal  @default(0) @db.Decimal(14, 2)
+  currency       String   @default("UZS")
+  durationWeeks  Int?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  leads        Lead[]
+  groups       StudyGroup[]
+  exams        Exam[]
+  trialLessons TrialLesson[]
+  enrollments  Enrollment[]
+  subjects     CourseSubject[]
+  learningMaterials LearningMaterial[]
+
+  @@unique([organizationId, branchId, name])
+  @@index([organizationId, branchId, isActive])
+}
+
+model Subject {
+  id             String   @id @default(cuid())
+  organizationId String
+  branchId       String?
+  name           String
+  description    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  courses      CourseSubject[]
+  learningMaterials LearningMaterial[]
+
+  @@unique([organizationId, branchId, name])
+  @@index([organizationId, branchId, isActive])
+}
+
+model CourseSubject {
+  courseId  String
+  subjectId String
+  createdAt DateTime @default(now())
+
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, subjectId])
+  @@index([subjectId])
+}
+
+model Lead {
+  id             String     @id @default(cuid())
+  organizationId String
+  branchId       String?
+  courseId       String?
+  assignedToId   String?
+  name           String
+  phone          String
+  email          String?
+  source         LeadSource @default(MANUAL)
+  status         LeadStatus @default(NEW)
+  campaignName   String?
+  externalLeadId String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  utmContent     String?
+  utmTerm        String?
+  adId           String?
+  adSetId        String?
+  campaignId     String?
+  potentialValue Decimal?   @db.Decimal(14, 2)
+  notes          String?
+  convertedAt    DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  course       Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  assignee     User?        @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  campaign     Campaign?    @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  activities   LeadActivity[]
+  trialLessons TrialLesson[]
+  sourceStudent Student?    @relation("LeadConvertedStudent")
+  aiConversations AiConversation[]
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, phone])
+  @@index([organizationId, assignedToId, status])
+  @@index([organizationId, source, createdAt])
+  @@index([externalLeadId])
+}
+
+model LeadActivity {
+  id             String       @id @default(cuid())
+  organizationId String
+  leadId         String
+  actorUserId    String?
+  type           ActivityType @default(NOTE)
+  title          String
+  description    String?
+  createdAt      DateTime     @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, leadId, createdAt])
+}
+
+model Student {
+  id             String        @id @default(cuid())
+  organizationId String
+  branchId       String?
+  sourceLeadId   String?       @unique
+  fullName       String
+  phone          String
+  email          String?
+  guardianName   String?
+  guardianPhone  String?
+  status         StudentStatus @default(ACTIVE)
+  archivedAt     DateTime?
+  joinedAt       DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  sourceLead   Lead?        @relation("LeadConvertedStudent", fields: [sourceLeadId], references: [id], onDelete: SetNull)
+  enrollments  Enrollment[]
+  trialLessons TrialLesson[]
+  attendances  Attendance[]
+  payments     Payment[]
+  examResults  ExamResult[]
+  homeworkSubmissions HomeworkSubmission[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, phone])
+}
+
+model TrialLesson {
+  id             String      @id @default(cuid())
+  organizationId String
+  leadId         String?
+  studentId      String?
+  courseId       String
+  branchId       String?
+  createdById    String?
+  startsAt       DateTime
+  status         TrialStatus @default(SCHEDULED)
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  student      Student?     @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation("TrialCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, startsAt, status])
+}
+
+model StudyGroup {
+  id             String   @id @default(cuid())
+  organizationId String
+  branchId       String?
+  courseId       String
+  teacherId      String?
+  name           String
+  capacity       Int      @default(15)
+  startsOn       DateTime?
+  endsOn         DateTime?
+  schedule       Json?
+  isActive       Boolean  @default(true)
+  archivedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  course       Course      @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  teacher      User?       @relation("GroupTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  enrollments  Enrollment[]
+  attendances  Attendance[]
+  exams        Exam[]
+  homeworks    Homework[]
+  learningMaterials LearningMaterial[]
+
+  @@index([organizationId, isActive])
+  @@index([organizationId, courseId])
+}
+
+model Exam {
+  id             String     @id @default(cuid())
+  organizationId String
+  branchId       String?
+  groupId        String
+  courseId       String
+  createdById    String?
+  title          String
+  description    String?    @db.VarChar(1000)
+  startsAt       DateTime
+  durationMinutes Int       @default(60)
+  maxScore       Decimal    @db.Decimal(8, 2)
+  passingScore   Decimal    @db.Decimal(8, 2)
+  status         ExamStatus @default(SCHEDULED)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  group        StudyGroup   @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  createdBy    User?        @relation("ExamCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  results      ExamResult[]
+
+  @@index([organizationId, startsAt, status])
+  @@index([organizationId, groupId, startsAt])
+  @@index([branchId, startsAt])
+}
+
+model ExamResult {
+  id          String   @id @default(cuid())
+  examId      String
+  studentId   String
+  score       Decimal  @db.Decimal(8, 2)
+  feedback    String?  @db.VarChar(1000)
+  gradedById  String?
+  gradedAt    DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  exam      Exam  @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  gradedBy  User? @relation("ExamGradedBy", fields: [gradedById], references: [id], onDelete: SetNull)
+
+  @@unique([examId, studentId])
+  @@index([studentId, gradedAt])
+}
+
+model Attendance {
+  id             String           @id @default(cuid())
+  organizationId String
+  studentId      String
+  groupId        String
+  markedById     String?
+  sessionDate    DateTime         @db.Date
+  status         AttendanceStatus @default(PRESENT)
+  note           String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  group        StudyGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  markedBy     User?        @relation("AttendanceMarkedBy", fields: [markedById], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, studentId, groupId, sessionDate])
+  @@index([organizationId, sessionDate, status])
+}
+
+model Enrollment {
+  id             String           @id @default(cuid())
+  organizationId String
+  studentId      String
+  courseId       String
+  groupId        String?
+  status         EnrollmentStatus @default(ACTIVE)
+  startedAt      DateTime         @default(now())
+  billingStartedAt DateTime       @default(now())
+  endedAt        DateTime?
+  monthlyFee     Decimal          @default(0) @db.Decimal(14, 2)
+  currency       String           @default("UZS")
+  baseMonthlyFee Decimal?         @db.Decimal(14, 2)
+  discountType   EnrollmentDiscountType?
+  discountValue  Decimal?         @db.Decimal(14, 2)
+  discountAmount Decimal?         @db.Decimal(14, 2)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student      Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  group        StudyGroup?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  payments     Payment[]
+
+  @@index([organizationId, studentId, status])
+  @@index([organizationId, groupId])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  organizationId String
+  studentId      String
+  enrollmentId   String?
+  receivedById   String?
+  amount         Decimal       @db.Decimal(14, 2)
+  currency       String        @default("UZS")
+  status         PaymentStatus @default(PENDING)
+  method         PaymentMethod @default(OTHER)
+  externalRef    String?
+  note           String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student      Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  enrollment   Enrollment?  @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  receivedBy   User?        @relation("PaymentReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, paidAt])
+  @@index([organizationId, studentId, createdAt])
+}
+
+model Expense {
+  id             String               @id @default(cuid())
+  organizationId String
+  branchId       String?
+  createdById    String?
+  category       ExpenseCategory
+  description    String               @db.VarChar(180)
+  vendor         String?              @db.VarChar(120)
+  amount         Decimal              @db.Decimal(14, 2)
+  currency       String               @default("UZS")
+  method         ExpensePaymentMethod @default(CASH)
+  spentAt        DateTime
+  note           String?              @db.VarChar(600)
+  recurringRuleId String?
+  payrollId      String?              @unique
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  recurringRule ExpenseRecurringRule? @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
+  payroll       TeacherPayroll?       @relation(fields: [payrollId], references: [id], onDelete: SetNull)
+
+  @@unique([recurringRuleId, spentAt])
+  @@index([organizationId, spentAt])
+  @@index([organizationId, branchId, spentAt])
+  @@index([organizationId, category, spentAt])
+}
+
+model ExpenseRecurringRule {
+  id             String               @id @default(cuid())
+  organizationId String
+  branchId       String?
+  createdById    String?
+  category       ExpenseCategory
+  description    String               @db.VarChar(180)
+  vendor         String?              @db.VarChar(120)
+  amount         Decimal              @db.Decimal(14, 2)
+  currency       String               @default("UZS")
+  method         ExpensePaymentMethod @default(CASH)
+  dayOfMonth     Int
+  nextOccurrenceAt DateTime
+  isActive       Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation("ExpenseRecurringCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  expenses     Expense[]
+
+  @@index([organizationId, isActive, nextOccurrenceAt])
+  @@index([organizationId, branchId, isActive])
+}
+
+model TeacherSalaryProfile {
+  id             String            @id @default(cuid())
+  organizationId String
+  userId         String
+  salaryType     TeacherSalaryType
+  monthlyAmount  Decimal?          @db.Decimal(14, 2)
+  rate           Decimal?          @db.Decimal(14, 2)
+  baseAmount     Decimal?          @db.Decimal(14, 2)
+  currency       String            @default("UZS")
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, isActive])
+}
+
+model TeacherPayroll {
+  id                String               @id @default(cuid())
+  organizationId    String
+  teacherId         String?
+  teacherName       String
+  branchId          String?
+  scopeKey          String               @default("ALL")
+  periodStart       DateTime             @db.Date
+  periodEnd         DateTime             @db.Date
+  salaryType        TeacherSalaryType
+  rateSnapshot      Decimal?             @db.Decimal(14, 2)
+  baseAmount        Decimal              @default(0) @db.Decimal(14, 2)
+  calculatedAmount  Decimal              @default(0) @db.Decimal(14, 2)
+  bonus             Decimal              @default(0) @db.Decimal(14, 2)
+  deduction         Decimal              @default(0) @db.Decimal(14, 2)
+  totalAmount       Decimal              @default(0) @db.Decimal(14, 2)
+  currency          String               @default("UZS")
+  status            TeacherPayrollStatus @default(DRAFT)
+  breakdown         Json
+  note              String?              @db.VarChar(600)
+  approvedAt        DateTime?
+  approvedById      String?
+  paidAt            DateTime?
+  paidById          String?
+  paidMethod        ExpensePaymentMethod?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  teacher      User?        @relation("PayrollTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  approvedBy   User?        @relation("PayrollApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  paidBy       User?        @relation("PayrollPaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  expense      Expense?
+
+  @@unique([organizationId, teacherId, periodStart, scopeKey])
+  @@index([organizationId, periodStart, status])
+  @@index([organizationId, branchId, periodStart])
+}
+
+model Homework {
+  id             String   @id @default(cuid())
+  organizationId String
+  groupId        String
+  createdById    String?
+  title          String   @db.VarChar(140)
+  instructions   String?  @db.VarChar(3000)
+  dueAt          DateTime?
+  maxScore       Decimal  @default(100) @db.Decimal(8, 2)
+  attachmentUrl  String?  @db.VarChar(1000)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  group        StudyGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("HomeworkCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  submissions  HomeworkSubmission[]
+
+  @@index([organizationId, groupId, isActive, dueAt])
+}
+
+model HomeworkSubmission {
+  id          String             @id @default(cuid())
+  homeworkId  String
+  studentId   String
+  status      HomeworkWorkStatus @default(PENDING)
+  score       Decimal?           @db.Decimal(8, 2)
+  feedback    String?            @db.VarChar(1500)
+  submittedAt DateTime?
+  reviewedAt  DateTime?
+  reviewedById String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  homework  Homework @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reviewedBy User?   @relation("HomeworkReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([homeworkId, studentId])
+  @@index([studentId, status])
+}
+
+model LearningMaterial {
+  id             String   @id @default(cuid())
+  organizationId String
+  courseId       String?
+  subjectId      String?
+  groupId        String?
+  createdById    String?
+  title          String   @db.VarChar(180)
+  description    String?  @db.VarChar(1500)
+  resourceUrl    String   @db.VarChar(1500)
+  resourceType   String   @default("LINK") @db.VarChar(30)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course       Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  subject      Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  group        StudyGroup?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation("LearningMaterialCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, isActive, createdAt])
+  @@index([organizationId, courseId, subjectId])
+}
+
+model Campaign {
+  id             String   @id @default(cuid())
+  organizationId String
+  provider       String   @default("META")
+  externalId     String?
+  name           String
+  status         String?
+  spend          Decimal  @default(0) @db.Decimal(14, 2)
+  impressions    Int      @default(0)
+  clicks         Int      @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  lastSyncedAt   DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads        Lead[]
+
+  @@unique([organizationId, provider, externalId])
+  @@index([organizationId, createdAt])
+}
+
+model IntegrationConnection {
+  id                    String              @id @default(cuid())
+  organizationId        String
+  connectedById         String?
+  provider              IntegrationProvider
+  externalAccountId     String?
+  encryptedAccessToken  String?
+  encryptedRefreshToken String?
+  tokenExpiresAt        DateTime?
+  status                IntegrationStatus   @default(DISCONNECTED)
+  settings              Json?
+  lastSyncedAt          DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedBy  User?        @relation("IntegrationConnectedBy", fields: [connectedById], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, provider, externalAccountId])
+  @@index([organizationId, provider, status])
+}
+
+model WebhookEvent {
+  id             String   @id @default(cuid())
+  organizationId String?
+  provider       String
+  externalEventId String?
+  eventType      String
+  payload        Json
+  processedAt    DateTime?
+  failedAt       DateTime?
+  errorMessage   String?
+  receivedAt     DateTime @default(now())
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, externalEventId])
+  @@index([provider, receivedAt])
+  @@index([processedAt, failedAt])
+}
+
+
+model CalendarEvent {
+  id             String            @id @default(cuid())
+  organizationId String
+  branchId       String?
+  createdById    String?
+  title          String
+  description    String?
+  location       String?
+  startsAt       DateTime
+  endsAt         DateTime
+  googleEventId  String?
+  syncStatus     CalendarSyncStatus @default(NOT_CONNECTED)
+  syncedAt       DateTime?
+  syncError      String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, startsAt])
+  @@index([organizationId, syncStatus])
+  @@index([branchId, startsAt])
+}
+
+
+model AiAgentSettings {
+  id                    String      @id @default(cuid())
+  organizationId        String      @unique
+  isEnabled             Boolean     @default(false)
+  tone                  AiAgentTone @default(FRIENDLY)
+  autoCreateLead        Boolean     @default(true)
+  askPhoneBeforePrice   Boolean     @default(false)
+  handoffOnDiscountAsk  Boolean     @default(true)
+  uzbekAndRussianAuto   Boolean     @default(true)
+  faqText               String?     @db.VarChar(5000)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model AiConversation {
+  id             String                @id @default(cuid())
+  organizationId String
+  branchId       String?
+  leadId         String?
+  channel        AiConversationChannel @default(DEMO)
+  externalChatId String?
+  status         AiConversationStatus  @default(OPEN)
+  visitorName    String?
+  visitorPhone   String?
+  dataConsentAt  DateTime?
+  dataConsentDeclinedAt DateTime?
+  courseId       String?
+  language       String                @default("uz")
+  lastMessageAt  DateTime              @default(now())
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  messages     AiMessage[]
+
+  @@unique([organizationId, channel, externalChatId])
+  @@index([organizationId, status, lastMessageAt])
+  @@index([branchId, lastMessageAt])
+}
+
+model AiMessage {
+  id             String        @id @default(cuid())
+  conversationId String
+  role           AiMessageRole
+  content        String        @db.VarChar(6000)
+  createdAt      DateTime      @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model AiApiUsage {
+  id                String   @id @default(cuid())
+  organizationId    String
+  provider          String   @default("OPENAI")
+  model             String
+  inputTokens       Int      @default(0)
+  outputTokens      Int      @default(0)
+  estimatedCostUsd  Decimal  @default(0) @db.Decimal(12, 8)
+  createdAt         DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?
+  branchId       String?
+  actorRole      OrgRole?
+  action         String
+  entityType     String
+  entityId       String?
+  ipAddress      String?  @db.VarChar(64)
+  userAgent      String?  @db.VarChar(512)
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, branchId, createdAt])
+  @@index([organizationId, action, createdAt])
+}
+
+
+model Subscription {
+  id             String           @id @default(cuid())
+  organizationId String           @unique
+  plan           SubscriptionPlan
+  billingCycle   SubscriptionBillingCycle
+  status         SubscriptionStatus @default(ACTIVE)
+  startsAt       DateTime
+  endsAt         DateTime
+  autoRenew      Boolean          @default(false)
+  cancelledAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  orders       SubscriptionOrder[]
+  quotaGrants  SubscriptionQuotaGrant[]
+  studentQuotaBalance Int @default(0)
+  groupQuotaBalance   Int @default(0)
+  quotaAnchorAt       DateTime?
+  quotaPeriodsGranted Int @default(0)
+
+  @@index([status, endsAt])
+}
+
+model SubscriptionQuotaGrant {
+  id                  String   @id @default(cuid())
+  subscriptionId      String
+  periodStartsAt      DateTime
+  studentsGranted     Int
+  groupsGranted       Int
+  studentBalanceAfter Int
+  groupBalanceAfter   Int
+  createdAt           DateTime @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, periodStartsAt])
+  @@index([subscriptionId, createdAt])
+}
+
+model SubscriptionOrder {
+  id                    String                       @id @default(cuid())
+  organizationId        String
+  createdById           String?
+  subscriptionId        String?
+  orderNumber           String                       @unique
+  plan                  SubscriptionPlan
+  billingCycle          SubscriptionBillingCycle
+  provider              SubscriptionPaymentProvider
+  status                SubscriptionOrderStatus      @default(PENDING)
+  regularAmount        Decimal                      @db.Decimal(14, 0)
+  discountPercent      Int                          @default(0)
+  discountAmount       Decimal                      @db.Decimal(14, 0)
+  payableAmount        Decimal                      @db.Decimal(14, 0)
+  currency              String                       @default("UZS")
+  providerTransactionId String?
+  providerCreatedAt     BigInt?
+  providerMerchantCreatedAt BigInt?
+  providerPerformedAt   BigInt?
+  providerCancelledAt   BigInt?
+  providerCancelReason  Int?
+  checkoutUrl           String?
+  paidAt                DateTime?
+  expiresAt             DateTime
+  createdAt             DateTime                     @default(now())
+  updatedAt             DateTime                     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("SubscriptionOrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerTransactionId])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, billingCycle, status])
+  @@index([expiresAt, status])
+  @@index([provider, providerCreatedAt])
+  @@index([provider, status, expiresAt])
+}
+
+
+model AutomationSettings {
+  id             String   @id @default(cuid())
+  organizationId String   @unique
+  telegramChatId String?  @db.VarChar(64)
+  leadIdleHours  Int      @default(24)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model AutomationRule {
+  id             String            @id @default(cuid())
+  organizationId String
+  key            AutomationRuleKey
+  title          String
+  description    String
+  enabled        Boolean           @default(false)
+  lastExecutedAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  runs         AutomationRun[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, enabled])
+}
+
+model AutomationRun {
+  id             String               @id @default(cuid())
+  organizationId String
+  ruleId         String?
+  ruleKey        AutomationRuleKey
+  dedupeKey      String
+  status         AutomationRunStatus  @default(PROCESSING)
+  channel        String               @default("SYSTEM")
+  message        String               @db.VarChar(2000)
+  errorMessage   String?              @db.VarChar(1000)
+  details        Json?
+  hiddenAt       DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rule         AutomationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, hiddenAt, createdAt])
+  @@index([organizationId, ruleKey, status])
+}

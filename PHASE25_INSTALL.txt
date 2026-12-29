@@ -1,0 +1,64 @@
+EDUFLOW AI — PHASE25 INSTALL
+============================
+
+Phase25: Team Credentials, Safe Archiving, Student Discounts, Course & Subject Catalog,
+Unified Dropdowns, Dark Cards, Labels and Grouped Sidebar Navigation.
+
+BEFORE INSTALLING
+-----------------
+1. Stop both frontend and backend dev servers with Ctrl+C.
+2. Take a PostgreSQL backup before applying the schema update.
+3. Keep your existing backend\.env file. The ZIP does not contain your real .env.
+4. Do not delete the PostgreSQL Docker volume and do not run prisma migrate reset.
+
+COPY FILES
+----------
+1. Extract this ZIP.
+2. Open the included EduFlow_AI_Phase8_Finance folder.
+3. Copy its contents over your existing D:\EduFlow_AI_Phase8_Finance project.
+4. When Windows asks about backend\.env, choose to keep the existing file.
+
+BACKEND
+-------
+Open PowerShell:
+
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npx prisma db push
+  npx prisma generate
+  npm run typecheck
+  npm run dev
+
+The Prisma changes are additive: nullable archive/discount fields and the new Subject /
+CourseSubject catalog tables. If Prisma reports that existing data could be lost, answer N
+and send the exact message before proceeding.
+
+FRONTEND
+--------
+Open a second PowerShell window:
+
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+  npm run dev
+
+PHASE25 FEATURES
+----------------
+1. Team members: the initial email and password are shown once immediately after creating
+   the member. Existing passwords cannot be read back because only password hashes are kept.
+   Use “Parolni tiklash” to create a new temporary password; it is shown once and existing
+   refresh sessions are revoked. Do not store plaintext passwords in the database.
+2. Students: delete action archives the student, cancels active/paused enrollments and
+   preserves payment, exam and attendance history.
+3. Groups: delete action archives the group, detaches active enrollments from that group,
+   and preserves attendance, exam and enrollment history.
+4. Student creation: optional course enrollment supports percent or fixed UZS discount.
+   The discount changes only that student's enrollment monthly fee, not the shared course price.
+5. Courses & subjects: manage the center catalog, connect subjects to courses, edit and
+   activate/archive items. Historical references remain intact.
+6. Navigation: sidebar links are grouped into expandable sections. Only one section is
+   expanded at a time; changing section closes the previous one.
+7. Dropdowns, status chips and dark dashboard card/form surfaces use the unified styling.
+
+AI AND CONFIGURATION
+--------------------
+AI Agent behavior and OpenAI API configuration were not changed. Phase25 does not call the
+OpenAI API. Keep backend\.env exactly as it is.

@@ -1,0 +1,121 @@
+EDUFLOW AI - PHASE 18: SMART AUTOMATION CENTER
+================================================
+
+IMPORTANT
+---------
+This is a full-project ZIP based on Phase 17. Keep your existing
+backend\.env file unchanged. This ZIP does not include your private .env.
+Do not overwrite backend\.env with backend\.env.example.
+Keep your database backup. Do not delete the Docker PostgreSQL volume and do
+not run `prisma migrate reset`.
+
+WHAT IS INCLUDED
+----------------
+1. Smart Automation Center dashboard:
+   - The organization-wide automation center is available to OWNER/ADMIN only.
+   - All rules are OFF by default. Nothing sends notifications until enabled.
+   - Execution history shows success, failure and skipped runs.
+2. Automatic lead assignment:
+   - Finds unassigned NEW leads.
+   - Assigns them to an active OWNER/ADMIN/MANAGER eligible for that branch.
+   - Uses the lowest current active lead count to balance workload.
+   - Adds a SYSTEM activity entry to the lead timeline.
+3. Lead follow-up digest:
+   - Counts NEW/CONTACTED leads unchanged for the configured number of hours.
+   - Sends one daily summary to the configured staff Telegram chat.
+4. Payment debt digest:
+   - Uses the same cumulative monthly tuition/debt calculation as the Finance API.
+   - Sends one daily aggregate reminder; it does not include student names or phone numbers.
+5. Attendance absence digest:
+   - Counts today's ABSENT attendance records.
+   - Sends one daily aggregate reminder to staff; no direct message is sent to students/parents.
+6. Telegram setup:
+   - Uses the existing encrypted Telegram bot connection.
+   - The bot supports `/chatid` and `/id` commands to show the current chat ID.
+   - A test notification button verifies the bot token and selected chat.
+7. Backend worker:
+   - Starts automatically with the API and checks enabled rules every 60 seconds.
+   - The backend must stay running for scheduled automations to execute.
+
+INSTALLATION
+------------
+1. Stop backend and frontend terminals with Ctrl+C.
+2. Extract this ZIP and copy the contents of the project folder into your
+   existing D:\EduFlow_AI_Phase8_Finance folder, replacing project files.
+3. Keep your existing backend\.env exactly as it is. No new environment key is
+   required for Phase 18.
+4. If you use a database backup, keep it unchanged as a separate recovery file.
+5. Open PowerShell in the backend folder:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+6. Open a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+DATABASE UPDATE
+---------------
+Phase 18 adds:
+- AutomationRuleKey enum
+- AutomationRunStatus enum
+- AutomationSettings table
+- AutomationRule table
+- AutomationRun table
+- Organization relations for these models
+
+`npx prisma db push` adds the new tables and enum values to the current
+PostgreSQL schema. It is not a database reset. Do not run `migrate reset`,
+do not delete Docker volumes and do not replace the database.
+
+TELEGRAM NOTIFICATION SETUP
+---------------------------
+1. Open Sozlamalar -> Integratsiyalar and confirm the Telegram bot is connected.
+2. Open Telegram and send `/start` to the connected bot.
+3. Send `/chatid` to the same bot. It replies with the chat ID for this chat.
+4. Open Dashboard -> Avtomatlashtirish.
+5. Paste the chat ID into "Xodimlarning Telegram chat ID raqami" and click Saqlash.
+6. Click "Test yuborish". Confirm that the test message arrives in the intended
+   private staff chat. Do not use a public student chat for staff notifications.
+7. Enable only the automation rules you are ready to use.
+
+AUTOMATION RULES
+----------------
+- AUTO_ASSIGN_NEW_LEADS: assigns unassigned NEW leads automatically. It does
+  not require Telegram.
+- LEAD_FOLLOWUP_DIGEST: daily reminder for stale NEW/CONTACTED leads. Default
+  threshold is 24 hours; OWNER/ADMIN may set it from 1 to 168 hours.
+- PAYMENT_DEBT_DIGEST: daily aggregate reminder when active enrollments have
+  outstanding cumulative tuition under the Finance module's current rules.
+- ATTENDANCE_ABSENCE_DIGEST: daily aggregate reminder when today's attendance
+  includes ABSENT entries.
+
+Daily digest messages are sent at most once per organization per local calendar
+day and rule. The worker runs every 60 seconds; actual send time depends on
+when the first matching data is present after the daily check. Failed sends
+are recorded and retried by later checks. The chat ID is visible only to users
+with OWNER/ADMIN access to the settings route; the bot token remains encrypted
+in IntegrationConnection and is never returned to the browser.
+
+TEST CHECKLIST
+--------------
+[ ] `npx prisma db push` completes without destructive reset.
+[ ] `npx prisma generate` completes.
+[ ] Backend `npm run typecheck` completes.
+[ ] Frontend `npm run build` completes.
+[ ] Dashboard -> Avtomatlashtirish opens for OWNER/ADMIN only.
+[ ] Rules appear OFF by default.
+[ ] Telegram /chatid command returns the current chat ID.
+[ ] Saving the chat ID and sending a test message works.
+[ ] Enabling AUTO_ASSIGN_NEW_LEADS assigns an unassigned NEW lead to an
+    eligible active team member and adds a lead activity record.
+[ ] Lead follow-up digest sends an aggregate reminder once per local day.
+[ ] Payment debt digest matches the Finance module's current debt calculation.
+[ ] Attendance digest sends an aggregate count without student personal details.
+[ ] Only OWNER/ADMIN can open the Automation Center and change its settings.
+[ ] Existing CRM, attendance, payments, integrations and calendar still work.

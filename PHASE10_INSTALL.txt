@@ -1,0 +1,89 @@
+EduFlow AI — PHASE 10: MULTI-ROLE SYSTEM & PERMISSIONS
+=====================================================
+
+Bu arxiv Phase 9 Analytics & Reports ustiga qurilgan to'liq loyiha yangilanishidir.
+Loyiha papkasi avvalgi yo'l bilan mos qoladi:
+D:\EduFlow_AI_Phase8_Finance
+
+MUHIM
+-----
+- O'rnatishdan oldin mavjud loyiha va database backup nusxasini saqlang.
+- Siz yaratgan backup: D:\EduFlow_Backups\eduflow_2026-12-05.dump
+- backend\.env va root .env/.env.local fayllaringizni saqlab qoling.
+- Prisma schema o'zgarmagan. db push, migrate yoki bazani qayta yaratish kerak emas.
+- Mavjud o'quvchilar, to'lovlar, davomat va boshqa yozuvlar o'chirilmaydi.
+
+O'RNATISH
+---------
+1. Frontend va backend terminalida Ctrl+C bosing.
+2. ZIP ichidagi EduFlow_AI_Phase8_Finance papkasini oching.
+3. Ichidagi barcha fayllarni D:\EduFlow_AI_Phase8_Finance papkasiga ko'chiring va almashtirishni tasdiqlang.
+4. backend\.env faylingiz joyida qolganini tekshiring.
+5. Backend terminali:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npm run typecheck
+   npm run dev
+
+6. Frontend terminali:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+ROLES / RUXSATLAR
+-----------------
+OWNER:
+- Barcha bo'limlar.
+- Xodim qo'shish va barcha xodimlar rollarini boshqarish.
+- ADMIN rolini tayinlash huquqi.
+
+ADMIN:
+- Barcha ishchi bo'limlar.
+- MANAGER, TEACHER va ACCOUNTANT xodimlarini boshqarish.
+- OWNER yoki boshqa ADMIN hisoblarini o'zgartira olmaydi.
+
+MANAGER:
+- Dashboard, Lidlar, O'quvchilar, Guruhlar, Davomat, Moliya, AI Agent,
+  Analitika, CRM/Voronka va Hisobotlar.
+- Jamoa va tizim sozlamalariga kira olmaydi.
+
+TEACHER:
+- Faqat o'ziga biriktirilgan guruhlar va Davomat.
+- Guruh ro'yxati faqat unga StudyGroup.teacherId orqali biriktirilgan guruhlarni qaytaradi.
+- Lidlar, umumiy o'quvchilar bazasi, moliya, analitika va sozlamalarga kira olmaydi.
+
+ACCOUNTANT:
+- To'lovlar va Hisobotlar.
+- Xodimlar, lidlar, o'quvchilarni boshqarish, guruhlar va davomatga kira olmaydi.
+
+XODIM QO'SHISH
+--------------
+1. OWNER yoki ADMIN sifatida tizimga kiring.
+2. Sozlamalar -> Jamoa va ruxsatlar bo'limini oching.
+3. Xodim qo'shish tugmasini bosing.
+4. Ism-familiya, noyob email, kamida 10 belgili boshlang'ich parol va rol kiriting.
+5. Saqlang. Xodim login sahifasida o'z emaili va shu parol bilan kiradi.
+6. Parolni xodimga shaxsiy va xavfsiz kanal orqali yetkazing; jamoaviy chatda yubormang.
+
+O'QITUVCHINI GURUHGA BIRIKTIRISH
+-------------------------------
+1. Avval TEACHER rolidagi xodimni yarating.
+2. Guruhlar va jadval bo'limini oching.
+3. Kerakli guruhni tahrirlang va O'qituvchi maydonidan xodimni tanlang.
+4. Saqlang. O'qituvchi keyingi kirishda faqat shu guruhni va uning davomatini ko'radi.
+
+XODIMNI VAQTINCHA TO'XTATISH
+----------------------------
+Jamoa va ruxsatlar sahifasida Faolsizlantirish tugmasidan foydalaning.
+Bu a'zolikning isActive holatini o'zgartiradi; xodimning shu markazga kirishi
+keyingi API so'rovlaridan boshlab rad etiladi. Tarixiy yozuvlar saqlanadi.
+Hisobni butunlay o'chirish amalga oshirilmaydi.
+
+ESLATMA
+-------
+- Email yuborish/invite integratsiyasi bu bosqichda mavjud emas.
+- Xodimga parol admin tomonidan beriladi.
+- Branch (filial) darajasidagi alohida ruxsatlar keyingi bosqichda qo'shiladi.
+- Dashboard va AI Agentdagi ayrim bloklar hanuz demo ma'lumotlardan foydalanadi.
+- Davomat API o'qituvchining faqat o'z guruhlariga kirishini tekshiradi.

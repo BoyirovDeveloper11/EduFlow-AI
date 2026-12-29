@@ -1,0 +1,94 @@
+EDUFLOW AI — PHASE 19: REAL AI API INTEGRATION
+==============================================
+
+WHAT'S NEW
+----------
+1. OpenAI Responses API integration for the existing AI Enrollment Agent.
+2. Default model: gpt-6-luna (cost-efficient, not free).
+3. Dashboard API connection test. It sends a fixed test prompt only.
+4. Per-organization monthly usage tracking (input/output tokens and estimated USD cost).
+5. Monthly usage cap. Defaults: USD 5 per organization and USD 25 platform-wide across all organizations. When either cap is reached,
+   the Agent switches to the existing local reply rules instead of calling the API.
+6. API request rate limiting remains enabled.
+7. Contact data minimization: detected phone numbers, email addresses, Telegram
+   usernames, known visitor names/phones and common address phrases are redacted
+   from the prompt sent to the AI provider. The original CRM conversation remains
+   in the local database so the lead workflow can continue.
+8. Responses API requests use store=false. This does not mean provider abuse
+   monitoring logs are disabled; review the provider's current data policy.
+9. Age-appropriate assistant instructions and human hand-off for uncertain or
+   sensitive matters. AI must not approve discounts, guarantee outcomes or make
+   decisions about a student's education.
+
+INSTALLATION
+------------
+1. Stop the backend and frontend terminals with Ctrl+C.
+2. Extract this ZIP and copy the contents of the included
+   EduFlow_AI_Phase8_Finance folder into your existing project folder:
+   D:\EduFlow_AI_Phase8_Finance
+3. Keep your existing backend\.env file. Do not replace it with .env.example.
+4. In PowerShell:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+5. Open a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+OPTIONAL: ENABLE REAL OPENAI API
+-------------------------------
+The local fallback continues to work without an API key.
+
+If an eligible organization account owner/administrator has configured an OpenAI
+API account and billing, add these entries to backend\.env (do not paste the key
+into the frontend, chat, source code, or Git):
+
+   OPENAI_API_KEY=your_server_side_key
+   OPENAI_MODEL=gpt-6-luna
+   OPENAI_MONTHLY_BUDGET_USD=5
+   OPENAI_GLOBAL_MONTHLY_BUDGET_USD=25
+
+OPENAI_MONTHLY_BUDGET_USD is an estimated per-organization cap;
+OPENAI_GLOBAL_MONTHLY_BUDGET_USD is the cap across the whole deployment and every
+organization sharing its API key. Neither is a provider billing limit. Set both
+to values the account owner is prepared to spend. The actual
+provider invoice is authoritative. The key must stay in the backend environment
+and should be kept out of source control. Restart the backend after changing it.
+
+6. In EduFlow AI, open AI Enrollment Agent -> Agent holati -> API ulanishini
+   tekshirish. The test prompt is static and does not include visitor data.
+7. Send a generic test message such as "Assalomu alaykum". Do not use real
+   student names, telephone numbers, email addresses or any sensitive data when
+   testing the external model.
+
+MODEL & COST NOTE
+-----------------
+The default gpt-6-luna model is not a free API. Public list price at the time
+this phase was prepared: USD 0.10 per 1M input tokens and USD 0.50 per 1M output
+tokens. Prices can change. The dashboard estimate is based on these list rates
+and recorded token usage; it is not an exact invoice.
+
+PRIVACY NOTE
+------------
+Only send minimum, anonymized course-enrollment context to the external model.
+Do not send student records, payment/debt records, attendance, dates of birth,
+health details, personal addresses, or other sensitive information. For an
+education service used by minors, follow applicable child-protection/privacy
+requirements and provider-specific under-18 guidance. Keep human staff involved
+in any uncertain or consequential matter.
+
+TROUBLESHOOTING
+---------------
+- If Prisma reports AiApiUsage does not exist, run `npx prisma db push` again
+  from the backend folder and then `npx prisma generate`.
+- If the API test says OPENAI_API_KEY is not configured, confirm it is in
+  backend\.env (not the frontend root .env), then restart the backend.
+- If the monthly limit is reached, the local fallback stays available. Review
+  the actual provider billing before increasing OPENAI_MONTHLY_BUDGET_USD.
+- Never share the API key in a screenshot or chat. If exposed, rotate/revoke it.

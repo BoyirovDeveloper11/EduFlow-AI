@@ -1,0 +1,89 @@
+EDUFLOW AI — PHASE28B B5C (LOCAL MOCK PROVIDER FLOW)
+===================================================
+
+MAQSAD
+------
+B5C Click va Payme provayderlarini test jarayonida taqlid qiluvchi, faqat
+avtomatik testlar ichida ishlaydigan mock provider simulyatorini qo'shadi.
+U amaldagi subscription billing finalizer funksiyasini chaqiradi va pending
+order -> provider natijasi -> paid/failed/cancelled holati -> subscription
+faollashuvi zanjirini xotiradagi test fixture bilan tekshiradi.
+
+NIMA QO'SHILDI
+--------------
+- CLICK mock success: buyurtma PAID bo'ladi va obuna ACTIVE bo'ladi.
+- PAYME mock success: yillik buyurtma PAID bo'ladi va obuna ACTIVE bo'ladi.
+- Bir xil provider transaction qayta kelganda idempotent natija.
+- Ikkinchi, boshqa transaction ID bilan shu orderni to'lash bloklanadi.
+- Noto'g'ri summa va provider mos kelmasligi rad etiladi.
+- DECLINED natijasi FAILED holatini beradi, obunani faollashtirmaydi.
+- CANCELLED natijasi CANCELLED holatini beradi, obunani faollashtirmaydi.
+- Muddati tugagan orderni to'lash rad etiladi.
+
+XAVFSIZLIK VA MUHIM CHEGARALAR
+------------------------------
+- Mock provider kodi faqat `backend/tests/` ichida. U app runtime yoki
+  production routeriga import qilinmaydi.
+- Hech qanday public mock-payment endpoint yaratilmagan.
+- Click/Payme serverlariga HTTP so'rov yuborilmaydi va pul o'tkazilmaydi.
+- Real `.env` fayli o'qilmaydi yoki o'zgartirilmaydi.
+- Prisma schema, migration, PostgreSQL ma'lumotlari va frontend o'zgarmaydi.
+- Testlar haqiqiy PostgreSQL transactionini emas, test ichidagi in-memory
+  fake transactionni ishlatadi. Bu billing finalizerning xatti-harakatini
+  tekshiradi; real DB/Click/Payme sandbox testining o'rnini bosmaydi.
+- B5C natijasi merchant onboarding, provayder sandbox yoki production
+  to'lovlari tayyorligini anglatmaydi.
+
+O'RNATISH
+---------
+1. EduFlow source papkasi va PostgreSQL bazasining backupini saqlang.
+2. Backend va frontend serverlarini Ctrl+C bilan to'xtating.
+3. ZIP ichidagi `EduFlow_AI_Phase28B_B5C` papkasi tarkibini
+   `D:\EduFlow_AI_Phase8_Finance` ichiga ko'chiring va mavjud source
+   fayllarni almashtiring.
+4. `backend/.env` faylini almashtirmang yoki o'chirmang.
+5. ZIP ichidagi `node_modules`, `dist`, `.env`, log yoki backup fayllar
+   mavjud bo'lsa ham ko'chirmang (arxivga ular kiritilmagan).
+
+BACKEND SINOVLARI
+-----------------
+PowerShell:
+
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run test:payments:typecheck
+  npm run test:payments:mock
+  npm run test:payments:local
+  npm run test:payments
+  npm run typecheck
+  npm run build
+
+KUTILADIGAN NATIJA
+------------------
+- B5C mock-provider testlari: 9 ta, 0 fail.
+- B5A local HTTP testlari: 6 ta, 0 fail.
+- B4 security/idempotency testlari: 14 ta, 0 fail.
+- Umumiy `test:payments`: 29 ta, 0 fail.
+- Test typecheck, backend typecheck va build: xatosiz.
+
+FRONTEND
+--------
+Frontend kodiga o'zgarish kiritilmagan. Biroq loyiha ildizidan buildni
+qayta tekshirish mumkin:
+
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+
+BAZA VA .ENV
+------------
+- `db push`, `db reset`, Prisma migration yoki `prisma generate` talab qilinmaydi.
+- `backend/.env` ga CLICK/PAYME qiymatlarini qo'shmang.
+- `SUBSCRIPTION_MOCK_PAYMENTS` kabi yangi runtime flag talab qilinmaydi.
+- Testlar real merchant credentiallarini talab qilmaydi.
+
+KEYINGI QADAM
+-------------
+B5C muvaffaqiyatli o'tgach, B5B faqat Click va Payme'dan rasmiy sandbox
+ma'lumotlari hamda ommaviy HTTPS callback domeni tayyor bo'lganda bajariladi.
+
+Agar buyruqlardan biri xato bersa, maxfiy qiymatlarni olib tashlab terminal
+chiqishini yuboring. API kalitlari, parollar yoki `.env` mazmunini yubormang.

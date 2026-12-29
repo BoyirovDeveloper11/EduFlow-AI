@@ -1,0 +1,58 @@
+EDUFLOW AI — PHASE 20: SMART ANALYTICS & SIDEBAR SCROLL
+======================================================
+
+WHAT'S INCLUDED
+---------------
+1. Sidebar navigation now has its own vertical scroll area. The logo, branch
+   selector and bottom AI status/user area stay in place.
+2. The sidebar scroll behavior works for the desktop sidebar and mobile drawer.
+3. Analytics and Reports now show local smart insights derived from the report
+   data already loaded from PostgreSQL.
+4. CSV export includes additional enrollment, debt/pricing and attendance totals.
+5. Existing date filters, charts, group comparisons, CSV export and browser
+   Print / Save as PDF remain available.
+
+AI/API BEHAVIOR
+--------------
+- The AI Enrollment Agent code and behavior are not changed in this phase.
+- OpenAI API key/configuration and usage tracking are preserved.
+- Phase 20 smart insights are computed locally from aggregate report data.
+  They do not call OpenAI or consume API credits.
+- No background AI requests or scheduled AI jobs are added.
+
+INSTALLATION
+------------
+1. Stop the backend and frontend terminals with Ctrl+C.
+2. Extract this ZIP and copy the contents of the included
+   EduFlow_AI_Phase8_Finance folder into your existing project folder:
+   D:\EduFlow_AI_Phase8_Finance
+3. When Windows asks whether to overwrite project source files, choose to replace
+   them. KEEP your existing backend\.env file. Do not replace it with the
+   included backend\.env.example. The ZIP does not contain your real API key.
+4. No database schema changes were made in Phase 20. Do not run prisma db push,
+   migrate reset, or any database reset for this phase.
+
+VERIFY / START BACKEND
+----------------------
+Open PowerShell:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npm run typecheck
+   npm run dev
+
+VERIFY / START FRONTEND
+-----------------------
+Open a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+CHECK IN THE APP
+----------------
+- Sign in and scroll the sidebar menu. The lower navigation items should be
+  reachable without scrolling the whole page or losing the bottom profile area.
+- Open Analitika and Hisobotlar. The Aqlli xulosalar section should appear after
+  the summary cards and update when report filters change.
+- Export a CSV or use Print / Save as PDF to test report output.
+- The AI Enrollment Agent should behave exactly as it did in Phase 19.

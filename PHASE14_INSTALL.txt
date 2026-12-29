@@ -1,0 +1,78 @@
+EDUFLOW AI — PHASE 14.1: SUBSCRIPTION BILLING (HOTFIX)
+======================================================
+
+This archive contains the complete project, not a feature-only patch. It includes a fix for the PostgreSQL advisory-lock query that previously caused Prisma P2010 (`Failed to deserialize column of type void`) when creating subscription orders.
+
+WHAT IS INCLUDED
+----------------
+- Subscription plans: Starter, Professional and Business.
+- Server-side monthly/yearly price calculation.
+- First successful monthly purchase: 10% discount exactly once.
+- Every annual purchase: 20% discount.
+- Organization subscription status and start/end dates.
+- Subscription order history and status tracking.
+- Owner-only subscription page in the dashboard.
+- Local development-only demo payment flow.
+- Additive Prisma schema + SQL migration for new subscription tables.
+
+IMPORTANT PAYMENT LIMITATION
+----------------------------
+Click and Payme are shown as not connected. No real money is accepted or charged
+by this Phase 14 build. A real provider integration requires a merchant account,
+contract, official merchant credentials and provider-specific callback settings.
+Do not place merchant secrets in frontend code or commit them to Git.
+
+The demo payment feature only changes a test order to PAID in a local development
+database. It must remain disabled in production. The backend rejects startup if
+SUBSCRIPTION_DEMO_PAYMENTS=true while NODE_ENV=production.
+
+INSTALLATION ON WINDOWS POWERSHELL
+----------------------------------
+1. Extract the ZIP and copy the contents of EduFlow_AI_Phase8_Finance into the
+   existing D:\EduFlow_AI_Phase8_Finance folder, replacing project files.
+2. KEEP your existing backend\.env file. Do not replace it with .env.example. The existing local `SUBSCRIPTION_DEMO_PAYMENTS=true` setting is correct; no other environment changes are required.
+3. Open backend\.env and add this line for local development:
+
+   SUBSCRIPTION_DEMO_PAYMENTS=true
+
+4. In the backend terminal:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma generate
+   npx prisma db push
+   npm run typecheck
+   npm run dev
+
+5. In a second terminal:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+6. Sign in through the CENTER OWNER portal. The new sidebar item is
+   "Obuna va tariflar". It is visible only to the OWNER role.
+
+DATABASE SAFETY
+---------------
+- This phase adds two tables and new enums only.
+- It does not delete or rewrite the existing student, payment, attendance,
+  group, lead or enrollment records.
+- Do NOT run prisma migrate reset, drop the database, or delete Docker volumes.
+- Make/keep a database backup before applying schema changes.
+
+TEST SCENARIO
+-------------
+1. Open "Obuna va tariflar" as the organization OWNER.
+2. Create a monthly Starter test order. The server should calculate 10% off.
+3. Press "Test to‘lovni tasdiqlash". This is a local test only; no money moves.
+4. Create another monthly order. It should have 0% discount.
+5. Create a yearly order. It should have 20% discount even after the monthly
+   discount has been used.
+6. Check the subscription dates and payment order history.
+
+NOTE
+----
+Automatic recurring card charges, production Click/Payme callbacks, refunds,
+provider reconciliation and scheduled expiry reminders are not enabled in this
+phase. Auto-renew is deliberately false until a compliant recurring-payment
+flow and merchant configuration are implemented.

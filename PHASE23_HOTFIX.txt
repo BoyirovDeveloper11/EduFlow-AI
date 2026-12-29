@@ -1,0 +1,13 @@
+EduFlow AI — Phase23 Payroll Hotfix
+
+Fixed TypeScript typing in backend/src/routes/payroll.routes.ts.
+The GroupSchedule type now describes one schedule slot (day, startTime, endTime), and the JSON schedule is treated as an array of those slots. This matches the schedule shape written by groups.routes.ts.
+
+No database schema changes are included in this hotfix. Do not run prisma db push again for this typing fix.
+Keep your existing backend/.env file unchanged.
+
+Install: replace the project files with this archive while preserving backend/.env. Then run in backend:
+  npm run typecheck
+  npm run dev
+
+The database changes from the previous Phase23 package have already been applied; no reset or data deletion is required.

@@ -1,0 +1,24 @@
+EduFlow AI Phase 20 — Smart Analytics & Reports
+
+Frontend:
+- Added a dedicated, independently scrollable sidebar navigation area.
+- Kept logo/branch selector and bottom AI status/user profile outside the scroll
+  region so they remain accessible while navigating long menus.
+- Improved sidebar overflow behavior on desktop and the mobile drawer.
+- Added local smart insights to Analytics and Reports, based only on the already
+  loaded report aggregates: attendance status, outstanding debt, missing pricing,
+  revenue day/group and lead activity.
+- Expanded CSV export with enrollment, expected-payment, unpriced-enrollment and
+  attendance-status totals.
+
+Data/API:
+- Reuses the existing tenant- and role-scoped GET /api/reports/overview endpoint.
+- No database schema changes, Prisma migration, or new backend endpoint.
+- No AI/OpenAI API calls are made by the Phase 20 insights. They are deterministic
+  local calculations over the report response.
+
+Preserved:
+- AI Enrollment Agent implementation and settings.
+- OpenAI key/configuration support and Phase 19 usage/budget tracking.
+- Telegram, calendar, automation, finance, branches, subscriptions and auth.
+- Existing backend/.env must be retained during installation.

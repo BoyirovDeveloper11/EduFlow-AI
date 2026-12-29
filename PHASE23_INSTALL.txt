@@ -1,0 +1,38 @@
+EDUFLOW AI — PHASE23 INSTALLATION
+================================
+
+1) Stop frontend/backend dev servers.
+2) Back up the PostgreSQL database before changing the schema.
+3) Replace project files with the contents of this ZIP.
+4) KEEP your existing backend/.env and root .env unchanged. Do not copy any .env.example over them.
+5) In PowerShell:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+6) In a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+No database reset or Docker volume deletion is required. Do NOT run prisma migrate reset.
+If Prisma reports a destructive change or asks to drop existing data, cancel and share the exact output before proceeding.
+
+PHASE23 FEATURES
+- Teacher salary profiles: fixed monthly, hourly, per lesson, per student, revenue percentage, and base + percentage.
+- Monthly payroll calculation from group assignments, attendance dates, group schedules, active/completed enrollments, and paid group-linked payments.
+- Draft, approval, and paid workflow with bonuses/deductions and audit history. OWNER/ADMIN manage calculations; ACCOUNTANT can review and record approved payments.
+- A paid payroll automatically creates a linked SALARIES expense. Linked salary expenses cannot be edited/deleted from the generic expenses page.
+- Branch-scoped payroll calculations and branch-aware permissions.
+
+IMPORTANT CALCULATION NOTES
+- Sessions are counted once per group/date when at least one attendance row exists.
+- Hourly pay uses the matching weekday duration in that group's saved schedule. Sessions without a matching schedule are warned about and excluded from hours.
+- Per-student pay counts distinct active/completed enrollments whose date range overlaps the selected month (per group/student pair).
+- Percentage pay uses the amount actually received from PAID or PARTIALLY_PAID payments in the selected month, and only when the payment is linked to an enrollment in a group assigned to that teacher. Pending, failed, and refunded payments are excluded.
+- Payroll calculation does not call the AI Agent or OpenAI API.
+- Draft calculations may be recalculated. Approved and paid payrolls are locked as historical snapshots.

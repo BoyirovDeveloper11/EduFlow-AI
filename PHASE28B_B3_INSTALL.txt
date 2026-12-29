@@ -1,0 +1,76 @@
+EDUFLOW AI — PHASE28B B3 (CLICK + PAYME PAYMENT SECURITY)
+=========================================================
+
+BU BOSQICHDA
+-------------
+- Click callback maydonlari va imzo formatini qat'iy tekshirish.
+- Click summasini Decimal asosida aniq tekshirish.
+- Click Prepare va Complete uchun alohida barqaror merchant ID'lar.
+- Takroriy Click Complete so'rovlari idempotent ishlaydi; eski xato callback
+  allaqachon to'langan order holatini orqaga qaytara olmaydi.
+- Click muvaffaqiyatsiz callbacklari audit logga yoziladi.
+- Payme Basic Auth va JSON-RPC request shaklini tekshirish.
+- Payme summasini tiyinlarda Decimal asosida aniq solishtirish.
+- Payme CancelTransaction holati PerformTransaction bilan bitta tashkilot lock'i
+  ostida qayta tekshiriladi; parallel so'rovlar obunani noto'g'ri qoldirmaydi.
+- Payme cancellation takroriy so'rovlarida birinchi javob/hisoblangan holat saqlanadi.
+
+O'RNATISH
+----------
+1. Docker Desktop va PostgreSQL ishlayotganini tekshiring.
+2. EduFlow loyihasining kod backupini oling. PostgreSQL backupingiz ham borligiga
+   ishonch hosil qiling.
+3. Backend va frontend dev serverlarini Ctrl+C bilan to'xtating.
+4. ZIP ichidagi `EduFlow_AI_Phase28B_B3` papkasi tarkibini joriy loyiha
+   papkangizga ko'chiring va mavjud source fayllarni almashtiring.
+5. `backend/.env` faylingizni ASLO o'chirmang yoki almashtirmang. Ushbu ZIP ichida
+   `.env` va merchant secretlar yo'q.
+
+BAZA
+----
+- B3 Prisma schema yoki migrationni o'zgartirmaydi.
+- `db push`, `db migrate`, `db reset` yoki `prisma generate` talab qilinmaydi.
+- Mavjud PostgreSQL ma'lumotlariga tegilmaydi.
+
+TEKSHIRISH
+----------
+PowerShell'da backend papkasiga o'tib:
+
+  npm run typecheck
+
+Loyiha ildizida:
+
+  npm run build
+
+Ikkalasi ham muvaffaqiyatli tugasa, backendni avvalgi tartibda ishga tushiring.
+Agar xato bo'lsa, to'liq terminal matnini yuboring; `.env` qiymatlarini yubormang.
+
+PROVIDER SOZLAMALARI
+--------------------
+- Click va Payme callback URL'lari o'zgarmadi.
+- `localhost` provayder callbacklari uchun production endpoint bo'la olmaydi;
+  real sinov uchun ommaga ochiq HTTPS API domeni kerak.
+- Sandbox sinovini avval vakolatli kattalar/merchant administrator bilan bajaring.
+- Haqiqiy merchant hisoblari va shartnomalarini ota-ona/vasiy yoki tashkilotning
+  vakolatli katta yoshli biznes vakili rasmiylashtiradi.
+- Secret/key qiymatlarini chatga, frontendga yoki ZIP ichiga joylamang.
+
+QO'LDA TEST CHECKLIST
+---------------------
+- [ ] Backend `npm run typecheck` muvaffaqiyatli.
+- [ ] Frontend `npm run build` muvaffaqiyatli.
+- [ ] Click sandbox Prepare: to'g'ri order va summa qabul qilinadi.
+- [ ] Click noto'g'ri imzo/summa/order: obuna faollashmaydi.
+- [ ] Click takroriy Complete: bitta to'lov/order va bitta obuna qoladi.
+- [ ] Click failed callback: order FAILED bo'ladi, obuna faollashmaydi.
+- [ ] Payme CheckPerformTransaction va CreateTransaction.
+- [ ] Payme PerformTransaction takroriy chaqirilganda bir xil yakuniy holat.
+- [ ] Payme CancelTransaction parallel/retry holatlarida izchil ishlaydi.
+- [ ] Payme CheckTransaction va GetStatement.
+- [ ] To'lovdan keyin tarif limiti va obuna muddati to'g'ri ko'rinadi.
+
+SINOV CHEGARASI
+---------------
+Ushbu paket muhitida to'liq dependency-based typecheck/build, DB-connected testlar
+va haqiqiy Click/Payme sandbox to'lovi bajarilgan deb da'vo qilinmaydi. Ularni
+mahalliy Windows muhitida va provayder sandboxida tekshirish shart.

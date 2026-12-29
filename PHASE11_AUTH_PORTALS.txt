@@ -1,0 +1,22 @@
+EDUFLOW AI — SEPARATE LOGIN PORTALS
+
+This update adds two separate authentication portals:
+
+1. Staff portal: /staff-login
+   API: POST /api/auth/staff/login
+   Allowed roles: ADMIN, MANAGER, TEACHER, ACCOUNTANT
+
+2. Center owner portal: /owner-login
+   API: POST /api/auth/owner/login
+   Allowed role: OWNER
+
+3. New center registration: /owner-register
+   API: POST /api/auth/owner/register
+   Creates Organization, first User with OWNER membership, and the default Asosiy filial in one database transaction.
+
+The existing /api/auth/login endpoint is retained as a backward-compatible alias for staff login.
+The existing /api/auth/register endpoint is retained as a backward-compatible alias for owner registration.
+
+No Prisma schema changes or database migration are required. Existing users, organizations, memberships, attendance, and payment history remain in place.
+
+Before public production launch, add email verification, owner registration anti-abuse controls, terms/privacy consent, and a documented account recovery flow. Current login flows use email/password.

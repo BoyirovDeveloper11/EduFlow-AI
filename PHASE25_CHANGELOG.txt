@@ -1,0 +1,33 @@
+EDUFLOW AI — PHASE25 CHANGELOG
+==============================
+
+TEAM ACCOUNT ACCESS
+- Show the initial credentials once after a successful team-member creation.
+- Add a one-time temporary-password reset action for existing team members.
+- Keep bcrypt hashes only; no plaintext password retrieval or storage.
+- Revoke all refresh tokens for the reset user and create an audit event.
+
+STUDENT AND GROUP LIFECYCLE
+- Add nullable archivedAt fields to Student and StudyGroup.
+- Add safe archive endpoints instead of destructive deletion.
+- Cancel active/paused student enrollments when archiving a student.
+- Detach active/paused group enrollments when archiving a group; keep financial, exam and attendance history.
+
+STUDENT DISCOUNTS
+- Add EnrollmentDiscountType (PERCENT / AMOUNT).
+- Store baseMonthlyFee, discountType, discountValue and discountAmount on Enrollment.
+- Support percentage and fixed UZS discount during student creation with an optional course.
+- Keep the shared Course price unchanged and show the resulting fee/discount in student records.
+- Preserve 100%/fixed discount values when a student is subsequently assigned to a group or a course price is edited.
+
+COURSE AND SUBJECT CATALOG
+- Add Subject and CourseSubject tables.
+- Add organization-scoped course and subject CRUD/archive API.
+- Add Catalog page for creating/editing courses, fees, duration and attached subjects.
+
+UI / UX
+- Add Catalog route to allowed administrator/manager/owner navigation.
+- Organize sidebar into single-open accordion sections: Overview, CRM, Education, Finance,
+  Analytics & Reports, AI & Automation, and Management & Settings.
+- Add a custom themed dropdown for group/course/teacher analytics and finance filters.
+- Improve shared select, option, badge, tag, dark card, border and input styling.

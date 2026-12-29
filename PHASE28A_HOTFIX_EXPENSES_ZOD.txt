@@ -1,0 +1,28 @@
+PHASE28A HOTFIX — EXPENSES ROUTE / ZOD 4
+========================================
+
+File:
+  backend/src/routes/expenses.routes.ts
+
+Fix:
+  The branch-comparison route no longer narrows overviewQuerySchema after it has
+  received object-level refinements. A separate branchComparisonQuerySchema is
+  defined for the from/to fields and performs the same date ordering and 366-day
+  range validation.
+
+This preserves the existing finance calculations and endpoint behavior. No Prisma
+schema, migration, environment file or database record is changed.
+
+Verification performed on the archive:
+- Confirmed that expenses.routes.ts has no .pick() call.
+- Confirmed that /branch-comparison parses query parameters using
+  branchComparisonQuerySchema.
+- Confirmed that the full source file is present in the archive.
+
+Run locally after extraction:
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run typecheck
+  npm run dev
+
+This archive has not been run against the user's local database. The user should
+run the commands above before using it.

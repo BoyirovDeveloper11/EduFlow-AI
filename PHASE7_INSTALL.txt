@@ -1,0 +1,81 @@
+EDUFLOW AI — PHASE 7: FULL PROJECT + ATTENDANCE
+================================================
+
+This ZIP contains the complete EduFlow AI source project (Phase 6 carried forward) with the Phase 7 Attendance module integrated. It is not a small add-on ZIP.
+
+IMPORTANT — KEEP YOUR EXISTING DATA
+- Keep your current Docker PostgreSQL container running: eduflow-postgres.
+- Do not remove Docker volumes, delete the container, or run a fresh database setup.
+- Phase 7 uses the existing Attendance model and AttendanceStatus enum already present in the Phase 6 Prisma schema.
+- No new Prisma migration, db push, or db migrate is needed for Phase 7.
+- Real .env files are not included. Copy your working Phase 6 backend .env into this project.
+
+1) EXTRACT
+Extract the ZIP to:
+   D:\EduFlow_AI_Phase7_Attendance
+
+2) COPY YOUR EXISTING BACKEND ENVIRONMENT
+Open PowerShell and run:
+   Copy-Item "D:\EduFlow_AI_Phase6\backend\.env" "D:\EduFlow_AI_Phase7_Attendance\backend\.env" -Force
+
+Check it:
+   Test-Path "D:\EduFlow_AI_Phase7_Attendance\backend\.env"
+Expected: True
+
+If the old Phase 6 folder is no longer present, copy backend/.env.example to backend/.env and set DATABASE_URL and ACCESS_TOKEN_SECRET to your existing working values. Do not change the database name or credentials from the working setup.
+
+3) INSTALL AND BUILD FRONTEND (Terminal 1)
+   cd D:\EduFlow_AI_Phase7_Attendance
+   npm install
+   npm run build
+
+4) INSTALL AND TYPECHECK BACKEND (Terminal 2)
+   cd D:\EduFlow_AI_Phase7_Attendance\backend
+   npm install
+   npm run db:generate
+   npm run typecheck
+
+IMPORTANT: Do not run db:migrate or db:push. The existing database schema already contains the Attendance table and enum.
+
+5) START BACKEND (Terminal 2)
+   npm run dev
+Expected:
+   EduFlow API listening on http://localhost:4000
+
+6) START FRONTEND (Terminal 3)
+   cd D:\EduFlow_AI_Phase7_Attendance
+   npm run dev
+Open:
+   http://localhost:8443
+
+If Phase 6 frontend/backend are still running, stop those Vite and API terminals with Ctrl+C first so ports 8443 and 4000 are available. Do not stop Docker.
+
+7) ATTENDANCE TEST
+- Sign in using your existing account.
+- Open the new “Davomat” item in the sidebar. OWNER, ADMIN, MANAGER and TEACHER roles can access it; TEACHER only sees groups assigned to that teacher.
+- Choose a group and a lesson date.
+- Set each student to Keldi (PRESENT), Kelmadi (ABSENT), Kechikdi (LATE), or Sababli (EXCUSED). “Barchasi keldi” marks every listed student PRESENT.
+- Add optional notes and click “Davomatni saqlash”.
+- Refresh/reopen the same group and date; the saved statuses should load from PostgreSQL.
+- Select an earlier date to view and edit the saved attendance.
+- Check daily, weekly and monthly summary cards.
+
+8) VERIFY IN POSTGRESQL
+Replace GROUP_ID with the actual StudyGroup id:
+
+@'
+SELECT
+    s."fullName" AS "O‘quvchi",
+    g.name AS "Guruh",
+    a."sessionDate" AS "Sana",
+    a.status AS "Holat",
+    a.note AS "Izoh",
+    a."createdAt" AS "Yaratilgan vaqt"
+FROM "Attendance" a
+JOIN "Student" s ON s.id = a."studentId"
+JOIN "StudyGroup" g ON g.id = a."groupId"
+WHERE g.id = 'GROUP_ID'
+ORDER BY a."sessionDate" DESC, s."fullName" ASC;
+'@ | docker exec -i eduflow-postgres psql -U eduflow -d eduflow
+
+If npm build or backend typecheck reports an error, send the complete output before changing the database or modifying other files.

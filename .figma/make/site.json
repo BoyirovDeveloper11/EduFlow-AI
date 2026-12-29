@@ -1,0 +1,10 @@
+{
+  "description": "AI-powered CRM for education centers to track leads, analyze ad performance, automate enrollment conversations, and improve student conversions.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

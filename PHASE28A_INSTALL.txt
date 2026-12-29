@@ -1,0 +1,91 @@
+EDUFLOW AI — PHASE28A TELEGRAM-ONLY O'RNATISH QO'LLANMASI
+=========================================================
+
+Ushbu arxiv Phase27 Hotfix1 asosidagi loyiha nusxasidir. Telegram AI CRM oqimi,
+Google Calendar, OpenAI va mavjud EduFlow modullari saqlangan.
+Instagram integratsiyasi ushbu mahsulot doirasidan va joriy rejadan chiqarilgan.
+Tarixiy Prisma enum/migration yozuvlari va eski CRM lead-source qiymatlari mavjud
+ma'lumotlar yaxlitligini buzmaslik uchun saqlangan; bu Instagram integratsiyasi
+keyingi fazalarda rejalashtirilganini anglatmaydi.
+
+1. ZAXIRA NUSXA
+----------------
+1) Docker Desktop'ni ishga tushiring.
+2) Backend va frontend terminallarida Ctrl+C bosing.
+3) Loyiha papkasining to'liq nusxasini oling.
+4) PostgreSQL bazasini zaxiralang.
+
+2. ZIP'NI JOYLASHTIRISH
+-----------------------
+1) ZIP'ni alohida papkaga Extract qiling.
+2) Ichidagi fayl va papkalarni D:\EduFlow_AI_Phase8_Finance ichiga ko'chiring.
+3) Mavjud backend\.env faylini saqlang; ZIP ichida .env yo'q.
+4) Docker volume, ma'lumotlar bazasi yoki eski loyiha papkasini o'chirmang.
+5) Agar Windows faylni almashtirishni so'rasa, zaxira nusxa olganingizdan keyingina almashtiring.
+6) Avvalgi ZIP'dan qolgan, endi ishlatilmaydigan
+   backend\src\services\instagram-webhook.service.ts fayli bo'lsa, backend
+   terminali to'xtatilgan va to'liq backup olinganidan keyin uni olib tashlang.
+   Ushbu Telegram-only arxivda bu fayl yo'q va unga import ham bo'lmasligi kerak.
+
+3. PRISMA VA BACKEND
+--------------------
+Instagram funksiyasi olib tashlangani va expenses.routes.ts Zod hotfixi uchun
+schema o'zgartirilmagan. Shu sababli db push/reset yoki migration bajarish shart emas.
+Backend ichida:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+`npm run typecheck` xatosiz tugamaguncha keyingi sinovlarga o'tmang.
+
+4. FRONTEND
+------------
+Yangi PowerShell oynasida:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+Frontend odatdagi manzilda: http://localhost:8443
+Backend: http://localhost:4000
+
+5. TEKSHIRUV
+------------
+- Integratsiyalar sahifasida Telegram bot va Google Calendar ko'rinishi kerak.
+- Instagram Direct ulash kartasi va formasi ko'rinmasligi kerak.
+- AI Agent Telegram'dan kelgan xabarlarni qayta ishlashi kerak.
+- CRM'da rozilik, filial/kurs tanlovi, voyaga yetgan mas'ul kontakt ma'lumotlari
+  va dublikat nazorati saqlangan bo'lishi kerak.
+- Google Calendar ulanishi va sinxronlash ishlashi kerak.
+- Xarajatlar va foyda, shu jumladan filial taqqoslash sahifasi ochilishi kerak.
+
+6. ZOD HOTFIX — EXPENSES ROUTE
+------------------------------
+backend\src\routes\expenses.routes.ts faylida branch-comparison uchun alohida
+branchComparisonQuerySchema ishlatiladi. Bu Zod 4 dagi refined object schema bilan
+bog'liq runtime xatosini bartaraf etadi.
+
+Ushbu faylda overviewQuerySchema ustida `.pick()` ishlatilmaydi. Sana oralig'i
+tekshiruvlari saqlangan: from <= to va hisobot oralig'i ko'pi bilan 366 kun.
+Agar sizda bu xato qayta chiqsa, ZIP ichidagi to'liq expenses.routes.ts fayli
+bilan local faylni solishtiring; eski fayl arxivdan keyin qolib ketmagan bo'lsin.
+
+7. INSTAGRAM INTEGRATSIYASI
+---------------------------
+Instagram faol mahsulot funksiyasi sifatida olib tashlangan va hozirgi EduFlow
+AI rejasiga kiritilmagan. Eski Prisma enum/migration yozuvlarini qo'lda o'chirmang:
+ular mavjud ma'lumotlar va migration tarixining yaxlitligi uchun saqlangan.
+
+Agar backend\.env fayliga Meta uchun qiymatlar kiritilgan bo'lsa, ular bu versiyada
+ishlatilmaydi. Ularni olib tashlash ixtiyoriy; avval .env backup oling.
+Avvalgi test uchun yaratilgan backend\instagram-webhook-proxy.mjs faylini
+ishlatish shart emas. Cloudflare Tunnel'ni Ctrl+C bilan to'xtatish mumkin.
+
+8. XAVFSIZLIK
+-------------
+- backend\.env faylini ZIP bilan almashtirmang.
+- prisma migrate reset, docker compose down -v yoki docker volume rm ishlatmang.
+- Mavjud PostgreSQL yozuvlarini o'chirmang.
+- Telegram bot tokeni, API kalitlari va parollarni chatga yubormang.

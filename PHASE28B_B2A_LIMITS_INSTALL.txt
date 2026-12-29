@@ -1,0 +1,79 @@
+EduFlow AI — Phase28B B2A: Tarif limitlari
+
+ASOS
+- Ushbu loyiha foydalanuvchi yuborgan/ishlayotgan Phase28B B1 (Click + Payme) to'liq manbasi asosida yangilandi.
+- Click/Payme billing oqimi, Telegram, Google Calendar, OpenAI, CRM, moliya va oldingi fazalar saqlandi.
+- Instagram integratsiyasi ushbu loyihaga qayta qo'shilmagan. AI Agent statistikasida faqat Website va Telegram lidlari hisoblanadi.
+- Avvalgi Instagram manbali CRM yozuvlari va Prisma tarixiy enumlari o'chirilmaydi; ular eski ma'lumotlar sifatida saqlanadi.
+
+O'RNATISHDAN OLDIN
+1. D:\EduFlow_AI_Phase8_Finance loyihasining alohida backup nusxasini oling.
+2. PostgreSQL bazasining backup nusxasini ham saqlang.
+3. Backend va frontend dev serverlarini to'xtating (Ctrl+C).
+4. ZIP ichidagi loyiha fayllarini D:\EduFlow_AI_Phase8_Finance ichiga Extract qiling.
+5. Mavjud backend\.env faylini ASLO almashtirmang. ZIP ichida .env yo'q.
+6. node_modules va dist papkalari ZIP ichiga kiritilmagan.
+
+TEKSHIRISH
+Backend PowerShell:
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run typecheck
+  npm run dev
+
+Frontend uchun yangi PowerShell:
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+  npm run dev
+
+Bu B2A yangilanishida Prisma schema o'zgarmagan. Shuning uchun:
+- npx prisma db push kerak EMAS.
+- npx prisma migrate reset QILMANG.
+- Ma'lumotlar bazasini o'chirmang yoki qayta yaratmang.
+
+BOSHLANG'ICH TARIF LIMITLARI (hozirgi koddagi qiymatlar)
+STARTER:
+- 1 faol filial
+- 500 faol yoki vaqtincha to'xtatilgan, arxivlanmagan o'quvchi
+- 5 faol xodim (OWNER hisoblanmaydi)
+- 20 faol kurs
+- 50 faol, arxivlanmagan guruh
+- AI Agent kiritilmagan
+
+PROFESSIONAL:
+- 5 faol filial
+- 2 000 faol yoki vaqtincha to'xtatilgan, arxivlanmagan o'quvchi
+- 20 faol xodim (OWNER hisoblanmaydi)
+- 100 faol kurs
+- 250 faol, arxivlanmagan guruh
+- AI Agent mavjud
+
+BUSINESS:
+- 20 faol filial
+- 10 000 faol yoki vaqtincha to'xtatilgan, arxivlanmagan o'quvchi
+- 100 faol xodim (OWNER hisoblanmaydi)
+- 500 faol kurs
+- 1 500 faol, arxivlanmagan guruh
+- AI Agent mavjud
+
+TARIF QOIDALARI
+- Faol obunasi bor tashkilot o'zining amaldagi STARTER/PROFESSIONAL/BUSINESS limitlaridan foydalanadi.
+- Faol obunasi bo'lmagan yoki muddati tugagan tashkilot hozircha STARTER boshlang'ich limitlariga tushadi. Bu fallback yangi obunani avtomatik yaratmaydi va avtomatik to'lov qilmaydi.
+- Tarif pasayganda mavjud yozuvlar o'chirilmaydi. Agar joriy foydalanish yangi tarif limitidan oshsa, faqat yangi yozuv yaratish yoki nofaol yozuvni qayta faollashtirish bloklanadi.
+- Limitlar filial bo'yicha emas, butun tashkilot bo'yicha hisoblanadi.
+- OWNER xodim limitiga kirmaydi.
+- O'quvchi hisobida ACTIVE va PAUSED holatlari olinadi; LEFT va arxivlangan yozuvlar olinmaydi.
+- Limit tekshiruvlari backendda, yaratish tranzaksiyasi ichida bajariladi; bir vaqtdagi yaratish so'rovlarida limit oshib ketmasligi uchun tashkilot bo'yicha tranzaksion lock bor.
+- AI Agent STARTER tarifida backend API va Telegram polling darajasida bloklanadi; PROFESSIONAL va BUSINESS tariflarida ruxsat etiladi.
+
+TO'LOV REJASI
+- Click va Payme obuna to'lovlari uchun asosiy provayderlar bo'lib qoladi.
+- Paynet integratsiyasi foydalanuvchi qarori bilan roadmapdan olib tashlangan.
+- Google Pay faqat keyinchalik mos payment processor/PSP orqali ko'rib chiqilishi mumkin.
+
+XAVFSIZLIK
+- Hech kimga backend\.env, Click Secret Key, Payme Merchant Key yoki boshqa maxfiy kalitlarni yubormang.
+- Haqiqiy merchant shartnomalari va hisob tasdiqlarini ota-ona/vasiy yoki tashkilotning vakolatli katta yoshli biznes administratori rasmiylashtirishi kerak.
+- Sandbox kalitlari haqiqiy pulni qabul qilmaydi; production kalitlari esa provayder merchantni faollashtirgani, to'g'ri production callback URL va HTTPS server sozlangani bilan ishlaydi.
+
+TEKSHIRUV CHEGARASI
+Ushbu arxivdagi 12 ta o'zgartirilgan TS/TSX fayl TypeScript transpile/syntax tekshiruvidan o'tkazildi. Biroq to'liq npm run typecheck va npm run build foydalanuvchining Windows muhitida bajarilishi kerak. Paketlarni o'rnatish bu ishchi muhitda to'liq yakunlanmagani sababli to'liq loyiha typecheck/build muvaffaqiyatli deb da'vo qilinmaydi.

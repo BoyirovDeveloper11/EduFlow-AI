@@ -1,0 +1,31 @@
+EDUFLOW AI — PHASE 13 INSTALL
+
+This is the full project archive based on Phase 12, with the following additions:
+- Landing page scroll reveal animation (each element once per page load).
+- Shared light/dark theme on Landing, Login/Register and Dashboard.
+- Correct first-month and annual discount calculations and UZS totals.
+
+INSTALL
+1. Extract the ZIP.
+2. Copy/replace the project contents into your existing project folder:
+   D:\EduFlow_AI_Phase8_Finance
+3. Keep your existing backend\.env file. Do not replace it with .env.example.
+4. No backend or database migration is needed in this phase.
+
+FRONTEND CHECK
+Open PowerShell:
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+  npm run dev
+
+EXPECTED PRICE CALCULATIONS
+Starter:       390,000 / month; first month 351,000; annual 3,744,000
+Professional:  790,000 / month; first month 711,000; annual 7,584,000
+Business:    1,490,000 / month; first month 1,341,000; annual 14,304,000
+
+DISCOUNT RULES
+- Monthly: 10% applies to the first successful monthly purchase only; following months are full price.
+- Annual: 20% applies to every annual purchase/renewal.
+
+BILLING LIMITATION
+There is no active subscription checkout/payment gateway in the current project yet. The UI now calculates the prices correctly, but real eligibility checks, payment capture, and subscription renewal will be implemented together with the payment-provider integration. No payment is taken by this phase.

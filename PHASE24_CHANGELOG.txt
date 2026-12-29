@@ -1,0 +1,26 @@
+# Phase24 — Exams, Assessments & Grading
+
+## Added
+- Organization- and branch-scoped exam management linked to an active study group.
+- Exam fields: title, description, date/time, duration, maximum score, passing score, and status (DRAFT, SCHEDULED, COMPLETED, CANCELLED).
+- Group roster loading from active enrollments, while retaining students who already have a saved result.
+- Bulk result entry for multiple students, including optional teacher feedback.
+- Automatic percentage, pass/fail status, average score, passed/failed counts, and graded-student counts.
+- Edit exam details and status; cancellation preserves existing results.
+- Duplicate/overlapping exam time protection for the same group.
+- Role controls: OWNER/ADMIN/MANAGER create and manage exams; TEACHER can view and grade only exams for their own groups.
+- Audit log events for exam creation, updates, and grading.
+
+## Calculation and data rules
+- Scores must be between zero and the exam maximum score.
+- Passing status is determined by `score >= passingScore`.
+- Only active enrollments are included in the initial roster. Previously graded students remain visible so their history is not lost if their enrollment later changes.
+- One result per exam/student is enforced by a database unique constraint; subsequent saves update that result rather than creating duplicates.
+- A cancelled or draft exam cannot receive new results. Existing grades remain stored when an exam is cancelled.
+- An exam's maximum score cannot be reduced below an already saved student score.
+
+## Preserved
+- Existing groups, attendance, students, finance, expenses, payroll, branches, calendar, automations, and analytics are unchanged.
+- AI Agent and OpenAI API integration were not changed. Phase24 does not invoke any AI API.
+- Keep the existing local `backend/.env` unchanged. No real `.env` or API key is included in this ZIP.
+- Existing database records are preserved; Phase24 adds new tables and relations only.

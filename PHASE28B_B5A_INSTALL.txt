@@ -1,0 +1,74 @@
+EDUFLOW AI — PHASE28B B5A (LOCAL CLICK + PAYME HTTP TESTS)
+=========================================================
+
+MAQSAD
+------
+B5A mavjud Click va Payme callback routerlarini lokal HTTP server orqali tekshiradi.
+Bu bosqich provayderlarning sandbox serverlariga ulanmaydi va pul o'tkazmaydi.
+
+YANGI SINOVLAR
+--------------
+- Lokal `/health` endpoint javobini tekshirish.
+- `/api/subscription-gateway/click` callback yo'li app routeriga ulanganini tekshirish.
+- Click noto'g'ri action va majburiy parametrlar yetishmasligini rad etishini tekshirish.
+- Click noto'g'ri imzoni order qidirishdan oldin rad etishini tekshirish.
+- `/api/subscription-gateway/payme` callback yo'li app routeriga ulanganini tekshirish.
+- Payme noto'g'ri/mavjud bo'lmagan Basic Authorization headerni rad etishini tekshirish.
+- Payme autentifikatsiyadan keyin noto'g'ri JSON-RPC versiyasini rad etishini tekshirish.
+
+XAVFSIZLIK VA CHEGARALAR
+------------------------
+- Testlar faqat test process ichida vaqtinchalik, soxta merchant qiymatlarini o'rnatadi.
+- Foydalanuvchining `backend/.env` fayli o'qib o'zgartirilmaydi; qiymatlar test process uchun override qilinadi.
+- Testlar tashqi Click/Payme serverlariga so'rov yubormaydi.
+- Testlar Prisma DB query bajarmaydi va mavjud PostgreSQL ma'lumotlariga tegmaydi.
+- Testlar faqat callback marshrutlari va xavfsiz rad etish javoblarini tekshiradi.
+- To'liq muvaffaqiyatli to'lov, DB commit, obunani faollashtirish, refund yoki real provayder callbacki tekshirilmaydi.
+- Yangi npm dependency, Prisma schema o'zgarishi yoki migration qo'shilmagan.
+
+O'RNATISH
+---------
+1. EduFlow source papkasi va PostgreSQL bazasining backupini saqlang.
+2. Backend va frontend serverlarini Ctrl+C bilan to'xtating.
+3. ZIP ichidagi `EduFlow_AI_Phase28B_B5A` papkasi tarkibini
+   `D:\EduFlow_AI_Phase8_Finance` ichiga ko'chiring va mavjud source fayllarni almashtiring.
+4. `backend/.env` faylini almashtirmang yoki o'chirmang.
+5. ZIP ichidan `node_modules`, `dist`, `.env`, log yoki backup ko'chirmang.
+
+BACKEND SINOVLARI
+-----------------
+PowerShell:
+
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run typecheck
+  npm run test:payments:typecheck
+  npm run test:payments:local
+  npm run test:payments
+  npm run build
+
+`test:payments:local` — faqat yangi lokal HTTP callback testlari.
+`test:payments` — B4 dagi 14 ta servis/xavfsizlik testi va B5A dagi 6 ta lokal HTTP testi.
+Jami kutiladigan natija: 20 test, 0 fail.
+
+FRONTEND BUILD
+--------------
+Loyiha ildizida:
+
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+
+BAZA VA .ENV
+------------
+- `db push`, `db reset`, `prisma migrate`, `prisma generate` talab qilinmaydi.
+- PostgreSQL ish holati testlar uchun kerak emas.
+- `.env` ni o'zgartirmang.
+- Testlar haqiqiy merchant credentiallarni talab qilmaydi.
+
+KEYINGI QADAM
+-------------
+B5A muvaffaqiyatli o'tgach, B5B uchun Click va Payme'dan rasmiy sandbox
+merchant ma'lumotlari, hamda ommaviy HTTPS callback domeni talab qilinadi.
+B5A natijasi B5B yoki production to'lovlar tayyorligini anglatmaydi.
+
+Agar buyruqlardan biri xato bersa, maxfiy qiymatlarni olib tashlab, terminal
+chiqishini yuboring. API kalitlari, parollar yoki `.env` mazmunini yubormang.

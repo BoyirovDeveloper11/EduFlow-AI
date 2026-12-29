@@ -1,0 +1,15 @@
+EduFlow AI Phase27 Hotfix 1
+
+Fixes:
+- Fixes nullable branchId type errors when a lead is created/updated with a courseName. A branch is now required before resolving/creating a branch-owned course by name.
+- Fixes the OWNER/ADMIN currency permission TypeScript error in preferences.routes.ts.
+
+Install:
+- Stop backend/frontend processes.
+- Copy this archive's EduFlow_AI_Phase8_Finance contents over the existing project.
+- Keep backend/.env unchanged.
+- Do NOT rerun prisma db push or the Phase27 SQL data migration for this code-only hotfix.
+- In backend run: npm run typecheck
+- If successful run: npm run dev
+
+No database schema or data changes are included in this hotfix.

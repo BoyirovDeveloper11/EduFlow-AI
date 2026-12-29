@@ -1,0 +1,33 @@
+EDUFLOW AI — PHASE 12 INSTALLATION
+
+This is the complete project, based on the working Phase 11 project.
+
+1. Stop frontend and backend dev servers (Ctrl+C).
+2. Extract this ZIP.
+3. Copy the contents of the included EduFlow_AI_Phase8_Finance folder into:
+   D:\EduFlow_AI_Phase8_Finance
+4. Keep your existing backend\.env file. Do not overwrite it with .env.example.
+5. No Prisma migration, db push, or database reset is required.
+
+BACKEND
+  cd D:\EduFlow_AI_Phase8_Finance\backend
+  npm run typecheck
+  npm run dev
+
+FRONTEND (new terminal)
+  cd D:\EduFlow_AI_Phase8_Finance
+  npm run build
+  npm run dev
+
+Open http://localhost:8443/
+
+PHASE 12 CHANGES
+- Public landing page light/dark mode; preference is stored in browser localStorage.
+- Purple/gold premium accents and subtle entrance/gradient/glow animations.
+- Removed the navbar's Demo kabinet button.
+- Lower public display prices; annual upfront totals are shown clearly.
+- Dashboard and login pages are intentionally not redesigned.
+
+IMPORTANT
+- The annual/monthly prices are marketing display values only. Billing and payment processing were not changed in this phase.
+- Full Vite build must be verified locally with npm run build.

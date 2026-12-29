@@ -1,0 +1,154 @@
+EDUFLOW AI - PHASE 17: AI ENROLLMENT AGENT + CALENDAR EDITING
+============================================================
+
+IMPORTANT
+---------
+This is a full-project ZIP based on Phase 16. Keep your existing
+backend\.env file. The ZIP does not include your private .env file.
+Do not overwrite backend\.env with backend\.env.example.
+Do not delete the Docker PostgreSQL volume and do not run `prisma migrate reset`.
+Keep your existing database backup before applying the schema update.
+
+WHAT IS INCLUDED
+----------------
+1. Calendar event editing in the existing Kalendar page:
+   - Select the edit icon on an event to load its existing values into the form.
+   - Edit title, description, location, start time and end time.
+   - Save updates through PATCH /api/calendar/events/:id.
+   - Existing create, list, delete and Google Calendar sync flows remain.
+   - If Google Calendar is connected, the matching Google event is updated too.
+2. AI Enrollment Agent:
+   - Organization-level settings: enable/disable, tone, auto-create lead,
+     ask for phone before showing prices, manager handoff for discount requests,
+     and Uzbek/Russian language detection.
+   - Test conversation window in the dashboard.
+   - Active course names, monthly prices, duration and active branches are used
+     as the assistant's approved knowledge context.
+   - When a visitor provides a name and phone, the agent can create a CRM Lead
+     and a LeadActivity record. Existing matching leads are reused rather than
+     creating a new duplicate.
+   - Telegram bot text messages use the AI Enrollment flow when the agent is
+     enabled. Sharing the user's own Telegram contact continues to work.
+   - Conversation messages and qualification state are saved in PostgreSQL.
+   - Dashboard test-chat requests are capped at 20 per minute per authenticated user.
+   - Known visitor names and phone-number patterns are redacted from transcript text sent to the optional external AI API.
+3. When no OpenAI API key is configured, a local rule-based test mode runs
+   without paid API requests. It uses the CRM course and branch data.
+4. Optional OpenAI Responses API support is available through backend .env.
+   The API key is server-side only; do not put it in frontend variables or send
+   it in chat. API usage may incur charges. Only an adult account owner or an
+   authorized organization administrator should configure a paid API account.
+5. Updated roadmap and Phase 17 change log.
+
+INSTALLATION
+------------
+1. Stop backend and frontend terminals with Ctrl+C.
+2. Extract this ZIP and copy the contents of the project folder into your
+   existing D:\EduFlow_AI_Phase8_Finance folder, replacing project files.
+3. Keep the existing backend\.env file unchanged. No new key is required for
+   local test mode. Keep your Telegram and Google settings already in .env.
+4. Open PowerShell:
+
+   cd D:\EduFlow_AI_Phase8_Finance\backend
+   npx prisma db push
+   npx prisma generate
+   npm run typecheck
+   npm run dev
+
+5. Open a second PowerShell window:
+
+   cd D:\EduFlow_AI_Phase8_Finance
+   npm run build
+   npm run dev
+
+DATABASE UPDATE
+---------------
+Phase 17 adds these Prisma enums and tables:
+- AiAgentTone
+- AiConversationChannel
+- AiConversationStatus
+- AiMessageRole
+- AiAgentSettings
+- AiConversation
+- AiMessage
+
+It also adds the required relations to Organization, Branch and Lead.
+`npx prisma db push` adds the new schema objects to the existing database. It
+is not a database reset; do not use `migrate reset` or delete Docker volumes.
+Existing CRM rows are intended to remain intact.
+
+TEST CALENDAR EDITING
+---------------------
+1. Open Dashboard -> Kalendar.
+2. On an existing event, click the pencil/edit icon.
+3. Change its title or time, then click O'zgarishlarni saqlash.
+4. Confirm the updated event appears in the event list.
+5. If Google Calendar is connected, check that the Google event was updated.
+6. Create a separate new event to confirm the original create flow still works.
+
+TEST AI ENROLLMENT AGENT (LOCAL MODE)
+-------------------------------------
+1. Open Dashboard -> AI Agent.
+2. Confirm the dashboard shows Mahalliy sinov rejimi if no OpenAI key is set.
+3. Configure the tone/rules and click Saqlash.
+4. In AI suhbat sinovi, send: `Assalomu alaykum`.
+5. Ask for one of the active courses and check that the name/price comes from
+   the organization's active course records.
+6. Use clearly fictional test details only. The test window can create an
+   actual CRM Lead when a name and phone number are supplied and auto-create
+   lead is enabled. Verify it in Dashboard -> Lidlar.
+7. Use Yangi suhbat to start a fresh test conversation.
+
+ENABLE THE TELEGRAM AI FLOW
+---------------------------
+1. Make sure the existing Telegram bot is connected in
+   Sozlamalar -> Integratsiyalar.
+2. Open Dashboard -> AI Agent, enable AI Agent, and click Saqlash.
+3. Send /start to the connected Telegram bot.
+4. Ask about a course; the bot should answer using active course information.
+5. When the bot asks for a phone number, share your own Telegram contact.
+6. Check that the CRM lead is created or linked to an existing lead.
+7. To return to the old contact-only flow, turn AI Agent off and save.
+
+OPTIONAL REAL AI RESPONSES
+--------------------------
+Local mode needs no API key. If the organization later decides to use real
+OpenAI-generated answers, an adult account owner/authorized administrator can
+add these optional lines to backend\.env:
+
+   OPENAI_API_KEY=YOUR_PRIVATE_SERVER_SIDE_KEY
+   OPENAI_MODEL=gpt-6-luna
+
+Restart the backend after changing .env. Keep the key private and server-side;
+never use a VITE_ variable and never commit the key to source control. API usage
+is billed separately and depends on model and token consumption. You can keep
+these settings absent to continue in local mode.
+
+SCOPE / LIMITS
+--------------
+- Phase 17 supports the Telegram channel and an authenticated dashboard test
+  simulator. It does not add an Instagram DM connector or Meta Lead Ads.
+- The local no-key test mode follows deterministic rules; it is not a
+  generative AI model. Optional OpenAI responses require an authorized API key.
+- The agent only uses active course and branch information available in the
+  database. It must not invent schedules, seats, discounts or teacher details.
+- Staff handoff is recorded as a HANDOFF conversation state; a full shared
+  conversation inbox/assignment queue is planned for a later phase.
+- The AI Agent is disabled by default until an OWNER/ADMIN/MANAGER enables it.
+- API usage may create CRM leads from supplied name/phone data when the
+  auto-create lead setting is enabled. Use fictional details for testing.
+
+TEST CHECKLIST
+--------------
+[ ] `npx prisma db push` completes without destructive reset.
+[ ] `npx prisma generate` completes.
+[ ] Backend `npm run typecheck` completes.
+[ ] Frontend `npm run build` completes.
+[ ] Existing calendar event can be edited and the changes persist after reload.
+[ ] Existing calendar event creation still works.
+[ ] Google Calendar copy updates when Google sync is connected.
+[ ] AI Agent settings save and reload.
+[ ] Local test conversation returns active course information.
+[ ] Fictional name/phone test creates or links a CRM lead as configured.
+[ ] Telegram AI flow responds after AI Agent is enabled.
+[ ] Telegram contact-only flow remains available after AI Agent is disabled.
